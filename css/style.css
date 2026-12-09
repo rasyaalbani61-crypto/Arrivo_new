@@ -1,0 +1,24 @@
+/* Satu file CSS untuk login.php, lupa.php, dan reset.php */
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b2430;
+  background:linear-gradient(135deg,#0b3d91 0%,#1c6dd0 55%,#e8590c 130%)}
+.box{width:100%;max-width:400px;background:#fff;border-radius:16px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.logo{display:block;width:100px;height:100px;object-fit:contain;margin:0 auto 4px}
+h1{text-align:center;font-size:24px;color:#0b3d91;margin-bottom:6px}
+.sub{text-align:center;color:#667085;font-size:14px;margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+input{width:100%;padding:12px 14px;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;outline:none}
+input:focus{border-color:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.15)}
+.btn{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:#e8590c;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.btn:hover{background:#d24e08}
+.pesan{border-radius:8px;padding:10px;font-size:13px;margin-bottom:6px;word-break:break-word}
+.error{background:#fff1f0;color:#c92a2a;border:1px solid #ffc9c9}
+.sukses{background:#ebfbee;color:#2b8a3e;border:1px solid #b2f2bb}
+.foot{text-align:center;margin-top:18px;font-size:14px}
+a{color:#1c6dd0;text-decoration:none}
+.hide{display:none}
+/* Tab Masuk / Daftar (khusus login.php) */
+.tabs{display:flex;background:#f2f4f7;border-radius:10px;padding:4px;margin-bottom:12px}
+.tab{flex:1;border:0;background:none;padding:10px;border-radius:8px;font-size:15px;font-weight:600;color:#667085;cursor:pointer}
+.tab.on{background:#fff;color:#e8590c;box-shadow:0 1px 4px rgba(0,0,0,.12)}
