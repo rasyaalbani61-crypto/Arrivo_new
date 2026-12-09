@@ -1,24 +1,64 @@
 /* Satu file CSS untuk login.php, lupa.php, dan reset.php */
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b2430;
-  background:linear-gradient(135deg,#0b3d91 0%,#1c6dd0 55%,#e8590c 130%)}
-.box{width:100%;max-width:400px;background:#fff;border-radius:16px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.logo{display:block;width:100px;height:100px;object-fit:contain;margin:0 auto 4px}
-h1{text-align:center;font-size:24px;color:#0b3d91;margin-bottom:6px}
-.sub{text-align:center;color:#667085;font-size:14px;margin-bottom:16px}
-label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
-input{width:100%;padding:12px 14px;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;outline:none}
-input:focus{border-color:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.15)}
-.btn{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:#e8590c;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
-.btn:hover{background:#d24e08}
-.pesan{border-radius:8px;padding:10px;font-size:13px;margin-bottom:6px;word-break:break-word}
-.error{background:#fff1f0;color:#c92a2a;border:1px solid #ffc9c9}
-.sukses{background:#ebfbee;color:#2b8a3e;border:1px solid #b2f2bb}
-.foot{text-align:center;margin-top:18px;font-size:14px}
-a{color:#1c6dd0;text-decoration:none}
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;
+  background:#0b2a63;position:relative;overflow-x:hidden}
+
+/* ===== Latar foto kereta: hampir tajam, sedikit blur untuk menyamarkan foto kecil, pelan-pelan "zoom" ===== */
+body::before{content:"";position:fixed;inset:-30px;z-index:-2;
+  background:
+    linear-gradient(135deg,rgba(8,32,86,.40) 0%,rgba(8,32,86,.12) 55%,rgba(232,89,12,.22) 130%),
+    url("../img/kereta.jpg") center/cover no-repeat;
+  filter:blur(1.5px) saturate(1.1);
+  animation:zoomPelan 28s ease-in-out infinite alternate}
+/* bayangan gelap lembut di tengah supaya kaca tetap terbaca */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 55% 60% at 50% 50%,rgba(4,16,48,.45),transparent 75%)}
+@keyframes zoomPelan{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+/* ===== Kotak kaca (glass) ===== */
+.box{width:100%;max-width:400px;padding:28px;border-radius:22px;
+  background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.08));
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 25px 60px rgba(2,12,40,.45),inset 0 1px 0 rgba(255,255,255,.45);
+  animation:muncul .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes muncul{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .box{background:rgba(10,36,90,.82)}
+}
+@media (prefers-reduced-motion:reduce){body::before,.box{animation:none}}
+
+.logo{display:block;width:100px;height:100px;object-fit:contain;margin:0 auto 4px;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+h1{text-align:center;font-size:24px;color:#fff;margin-bottom:6px;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.sub{text-align:center;color:rgba(255,255,255,.85);font-size:14px;margin-bottom:16px;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+
+input{width:100%;padding:12px 14px;border:1px solid rgba(255,255,255,.4);border-radius:12px;font-size:15px;outline:none;
+  background:rgba(255,255,255,.16);color:#fff;transition:background .2s,border-color .2s,box-shadow .2s}
+input::placeholder{color:rgba(255,255,255,.65)}
+input:focus{background:rgba(255,255,255,.26);border-color:#ff9a4d;box-shadow:0 0 0 3px rgba(255,138,61,.28)}
+/* supaya isian otomatis dari browser tidak jadi kuning/putih */
+input:-webkit-autofill{-webkit-text-fill-color:#fff;caret-color:#fff;transition:background-color 99999s ease-in-out 0s}
+
+.btn{width:100%;margin-top:18px;padding:13px;border:0;border-radius:12px;
+  background:linear-gradient(135deg,#ff7a1a,#e8590c);color:#fff;font-size:16px;font-weight:700;cursor:pointer;
+  box-shadow:0 8px 20px rgba(232,89,12,.45);transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 12px 26px rgba(232,89,12,.55)}
+.btn:active{transform:translateY(0)}
+
+.pesan{border-radius:10px;padding:10px;font-size:13px;margin-bottom:6px;word-break:break-word}
+.pesan a{color:#1c6dd0;font-weight:600}
+.error{background:rgba(255,241,240,.95);color:#c92a2a;border:1px solid #ffc9c9}
+.sukses{background:rgba(235,251,238,.95);color:#2b8a3e;border:1px solid #b2f2bb}
+.foot{text-align:center;margin-top:18px;font-size:14px;color:rgba(255,255,255,.85)}
+a{color:#ffd0a8;text-decoration:none;transition:color .15s}
+a:hover{color:#fff;text-decoration:underline}
 .hide{display:none}
+
 /* Tab Masuk / Daftar (khusus login.php) */
-.tabs{display:flex;background:#f2f4f7;border-radius:10px;padding:4px;margin-bottom:12px}
-.tab{flex:1;border:0;background:none;padding:10px;border-radius:8px;font-size:15px;font-weight:600;color:#667085;cursor:pointer}
-.tab.on{background:#fff;color:#e8590c;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.tabs{display:flex;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:4px;margin-bottom:12px}
+.tab{flex:1;border:0;background:none;padding:10px;border-radius:9px;font-size:15px;font-weight:600;color:rgba(255,255,255,.85);cursor:pointer;transition:background .2s,color .2s}
+.tab:hover{color:#fff}
+.tab.on{background:rgba(255,255,255,.95);color:#e8590c;box-shadow:0 2px 8px rgba(0,0,0,.2)}
