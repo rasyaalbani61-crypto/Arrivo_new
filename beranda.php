@@ -17,18 +17,36 @@ $salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 
   :root{
     --navy:#0a2260; --biru:#2450e0; --oranye:#ff7a1a; --oranye-tua:#e8590c;
     --tinta:#0f1b3d; --abu:#5f6b85; --bg:#eaf0fb; --putih:#fff;
-    --tinggi-bawah:64px;
+    --tinggi-bawah:64px; --lebar:min(270px,calc(100vw - 90px));
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  html,body{overflow-x:hidden}
   body{font-family:Figtree,system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tinta);min-height:100vh}
   a{text-decoration:none;color:inherit}
   :focus-visible{outline:3px solid var(--oranye);outline-offset:3px;border-radius:10px}
 
   /* ============ SIDEBAR MELAYANG ============ */
-  .side{position:fixed;top:16px;left:16px;bottom:16px;width:250px;z-index:20;
-    background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  .side{position:fixed;top:16px;left:16px;bottom:16px;width:var(--lebar);z-index:40;
+    background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
     border-radius:30px;padding:24px 14px 16px;display:flex;flex-direction:column;
-    box-shadow:0 18px 50px rgba(10,34,96,.16)}
+    box-shadow:0 24px 60px rgba(10,34,96,.35);
+    transform:translateX(-115%) scale(.96);opacity:0;visibility:hidden;
+    transition:transform .5s cubic-bezier(.2,.9,.25,1.12),opacity .3s,visibility 0s .5s}
+  .side.buka{transform:none;opacity:1;visibility:visible;
+    transition:transform .5s cubic-bezier(.2,.9,.25,1.12),opacity .3s,visibility 0s}
+  .side.buka .menu a{animation:geser .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n)*70ms + 160ms)}
+  @keyframes geser{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+
+  /* tombol garis tiga */
+  .burger{position:fixed;top:16px;left:16px;z-index:30;width:50px;height:50px;border-radius:16px;border:1px solid rgba(255,255,255,.45);
+    background:rgba(10,34,96,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:background .2s,transform .2s,left .55s cubic-bezier(.2,.9,.25,1)}
+  .burger:hover{background:rgba(10,34,96,.75);transform:scale(1.06)}
+  .burger i{display:block;width:22px;height:2.5px;border-radius:2px;background:#fff;transition:transform .35s,opacity .2s}
+  body.buka .burger{left:calc(var(--lebar) + 48px)}
+  body.buka .burger i:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+  body.buka .burger i:nth-child(2){opacity:0}
+  body.buka .burger i:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
   .merek{display:flex;align-items:center;gap:12px;padding:0 10px 22px;font-size:24px;font-weight:800;color:var(--navy)}
   .merek img{width:46px;height:46px;object-fit:contain}
   .menu{display:flex;flex-direction:column;gap:6px}
@@ -46,15 +64,18 @@ $salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 
   .bantuan a{display:inline-block;margin-top:10px;background:var(--oranye);color:#fff;font-weight:700;padding:8px 14px;border-radius:12px}
 
   /* ============ KONTEN UTAMA ============ */
-  .utama{margin-left:282px;padding-bottom:40px}
-  .hero{position:relative;overflow:hidden;color:#fff;padding:48px 44px 140px;;
-    background:linear-gradient(135deg,rgba(10,34,96,.88),rgba(26,63,196,.55) 60%,rgba(10,34,96,.30)),url("img/halaman_utama.png") center/cover no-repeat,url("img/kereta.jpg") center/cover no-repeat,linear-gradient(135deg,var(--navy),#1a3fc4 70%,#3b4fe0);
+  .utama{margin-left:0;padding-bottom:40px;transition:transform .55s cubic-bezier(.2,.9,.25,1)}
+  body.buka .utama{transform:translateX(calc(var(--lebar) + 32px))}
+  .hero{position:relative;overflow:hidden;color:#fff;padding:64px 44px 150px 96px;min-height:340px;
+    background:linear-gradient(90deg,rgba(6,20,60,.62),rgba(6,20,60,.18) 55%,rgba(6,20,60,0) 100%),
+      url("img/halaman_utama.png") center/cover no-repeat,url("img/kereta.jpg") center/cover no-repeat,
+      linear-gradient(135deg,var(--navy),#1a3fc4 70%,#3b4fe0);
     border-radius:0 0 56px 56px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
   .rel{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;pointer-events:none}
   .rel path{fill:none;vector-effect:non-scaling-stroke}
   .hero>*:not(.rel){position:relative;z-index:1}
-  .sapa small{display:block;font-size:15px;opacity:.85}
-  .sapa h1{font-size:clamp(22px,3vw,34px);font-weight:800;margin-top:4px;text-transform:uppercase;letter-spacing:.01em;line-height:1.15}
+  .sapa small{display:block;font-size:15px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .sapa h1{font-size:clamp(22px,3vw,34px);font-weight:800;margin-top:4px;text-transform:uppercase;letter-spacing:.01em;line-height:1.15;text-shadow:0 3px 14px rgba(0,0,0,.55)}
   .aksi{display:flex;gap:10px}
   .bulat{width:44px;height:44px;border-radius:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);
     display:flex;align-items:center;justify-content:center;font-size:19px;transition:background .2s}
@@ -133,15 +154,7 @@ $salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 
     .baris{grid-template-columns:1fr}
   }
   @media (max-width:860px){
-    .side{top:auto;left:12px;right:12px;bottom:12px;width:auto;padding:8px;border-radius:26px;flex-direction:row}
-    .merek,.bantuan{display:none}
-    .menu{flex-direction:row;width:100%;justify-content:space-around;gap:2px}
-    .menu a{flex-direction:column;gap:2px;padding:8px 10px;font-size:12px;border-radius:16px}
-    .menu a:hover{padding-left:10px}
-    .menu a span{font-size:21px}
-    .menu a.aktif::before{left:50%;top:auto;bottom:-8px;width:22px;height:5px;margin:0 0 0 -11px;border-radius:6px 6px 0 0}
-    .utama{margin-left:0;padding-bottom:100px}
-    .hero{padding:26px 20px 120px;border-radius:0 0 40px 40px}
+    .hero{padding:64px 20px 120px 80px;border-radius:0 0 40px 40px}
     .isi{padding:0 16px}
     .tiket-atas{flex-direction:column;align-items:stretch;gap:12px;padding:20px}
     .tiga{justify-content:space-around}
@@ -153,14 +166,16 @@ $salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 
 </head>
 <body>
 
-<aside class="side">
+<button class="burger" aria-label="Buka menu" aria-expanded="false" aria-controls="menu-samping"><i></i><i></i><i></i></button>
+
+<aside class="side" id="menu-samping" aria-label="Menu utama">
   <div class="merek"><img src="img/logo.png" alt="Logo Arrivo">Arrivo</div>
   <nav class="menu">
-    <a class="aktif" href="beranda.php"><span>🏠</span>Beranda</a>
-    <a href="#"><span>🚆</span>Kereta</a>
-    <a href="#"><span>🎫</span>Tiket Saya</a>
-    <a href="#"><span>🏷️</span>Promo</a>
-    <a href="#"><span>👤</span>Akun</a>
+    <a class="aktif" style="--n:1" href="beranda.php"><span>🏠</span>Beranda</a>
+    <a style="--n:2" href="#"><span>🚆</span>Kereta</a>
+    <a style="--n:3" href="#"><span>🎫</span>Tiket Saya</a>
+    <a style="--n:4" href="#"><span>🏷️</span>Promo</a>
+    <a style="--n:5" href="akun.php"><span>👤</span>Akun</a>
   </nav>
   <div class="bantuan">
     <b>Butuh bantuan?</b>
@@ -246,5 +261,16 @@ $salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 
   </div>
 </main>
 
+<script>
+  const side = document.querySelector(".side"), burger = document.querySelector(".burger");
+  function menu(buka){
+    side.classList.toggle("buka", buka);
+    document.body.classList.toggle("buka", buka);
+    burger.setAttribute("aria-expanded", buka);
+    burger.setAttribute("aria-label", buka ? "Tutup menu" : "Buka menu");
+  }
+  burger.onclick = () => menu(!side.classList.contains("buka"));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("buka")) menu(false); });
+</script>
 </body>
 </html>
