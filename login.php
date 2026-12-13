@@ -3,7 +3,7 @@ require __DIR__ . "/auth.php";
 wajib_tamu();
 
 // true = sandi disimpan apa adanya (hanya untuk belajar), false = di-hash (aman)
-$SANDI_POLOS = false;
+$SANDI_POLOS = true;
 
 
 // Koneksi database (default WAMP: user root, password kosong)
@@ -30,10 +30,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $user = $q->fetch(PDO::FETCH_ASSOC);
 
         if ($user && (password_verify($password, $user["password"]) || (!password_get_info($user["password"])["algo"] && hash_equals($user["password"], $password)))) {
-            // Sandi lama yang masih polos langsung di-hash saat berhasil masuk
-            if ($password === $user["password"]) {
-                $pdo->prepare("UPDATE users SET password = ? WHERE id = ?")->execute([password_hash($password, PASSWORD_DEFAULT), $user["id"]]);
-            }
             session_regenerate_id(true);
             $_SESSION["user_id"]   = $user["id"];
             $_SESSION["user_nama"] = $user["nama"];

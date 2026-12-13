@@ -603,7 +603,7 @@ if ($panelAwal === "beranda") { require "beranda.php"; exit; }
 var tombol = document.querySelectorAll(".nav button");
 var LOGIN = <?= json_encode($login) ?>;
 function buka(p) {
-  if (p === "beranda") { location.href = "index.php"; return; }
+  if (p === "beranda") { location.href = "beranda.php"; return; }
   if (p === "akun" && LOGIN) { location.href = "akun.php"; return; }
   // Tamu yang membuka Akun diarahkan ke halaman login
   if (p === "akun" && !LOGIN) { location.href = "login.php"; return; }

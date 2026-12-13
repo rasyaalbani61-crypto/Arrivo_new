@@ -1,6 +1,7 @@
 <?php
 // Tampilan beranda, dipanggil oleh index.php
-if (!isset($h)) { header("Location: index.php"); exit; }
+// Kalau dibuka langsung, siapkan data lewat index.php (yang akan memanggil file ini lagi)
+if (!isset($h)) { require __DIR__ . "/index.php"; exit; }
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -101,16 +102,36 @@ if (!isset($h)) { header("Location: index.php"); exit; }
   .level{background:#e6f6ff;color:#0369a1;font-weight:700;padding:9px 18px;border-radius:999px}
 
   /* Layanan */
-  .layanan{display:grid;grid-template-columns:repeat(9,1fr);gap:10px;margin-top:34px;text-align:center;font-size:14px}
-  .layanan a{display:block;padding:8px 2px;border-radius:20px;transition:background .2s}
-  .layanan a:hover{background:rgba(255,255,255,.7)}
-  .layanan i{display:flex;width:64px;height:64px;margin:0 auto 8px;border-radius:22px;align-items:center;justify-content:center;
-    font-style:normal;font-size:28px;color:#fff;transition:transform .25s,box-shadow .25s}
-  .layanan a:hover i{transform:translateY(-5px) rotate(-3deg);box-shadow:0 12px 22px rgba(36,80,224,.28)}
-  .c1{background:linear-gradient(135deg,#3730a3,#6366f1)}.c2{background:linear-gradient(135deg,#f97316,#fbbf24)}
-  .c3{background:linear-gradient(135deg,#dc2626,#f97316)}.c4{background:linear-gradient(135deg,#c026d3,#e879f9)}
-  .c5{background:linear-gradient(135deg,#0ea5e9,#38bdf8)}
-  .lain i{background:#fff;color:var(--biru);box-shadow:0 4px 12px rgba(10,34,96,.08)}
+/* Layanan */
+.layanan{display:grid;grid-template-columns:repeat(9,1fr);gap:10px;margin-top:34px;text-align:center;font-size:14px;font-weight:600}
+.layanan a{display:block;padding:10px 2px;border-radius:22px;transition:background .25s,transform .25s}
+.layanan a:hover{background:rgba(255,255,255,.8);transform:translateY(-2px)}
+.layanan i{position:relative;display:flex;width:64px;height:64px;margin:0 auto 8px;border-radius:22px;
+  align-items:center;justify-content:center;font-style:normal;font-size:34px;color:#fff;
+  background:linear-gradient(145deg,var(--c1),var(--c2));
+  box-shadow:0 10px 22px -6px var(--c1),inset 0 2px 0 rgba(255,255,255,.45);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+  /* Layanan versi 3D */
+  .layanan i{position:relative;border-radius:22px;
+    background:linear-gradient(145deg,var(--c1),var(--c2));
+    box-shadow:0 10px 22px -6px var(--c1),inset 0 2px 0 rgba(255,255,255,.45);
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+  .layanan i::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.38),transparent 55%)}
+  .layanan i img{position:relative;z-index:1;width:74%;height:74%;object-fit:contain;
+    filter:drop-shadow(0 5px 6px rgba(0,0,0,.28));transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .layanan a:hover i{transform:translateY(-6px) scale(1.1) rotate(-4deg);
+    box-shadow:0 18px 30px -8px var(--c1),inset 0 2px 0 rgba(255,255,255,.5)}
+  .layanan a:hover i img{transform:scale(1.15) rotate(4deg)}
+  .layanan .c1{--c1:#3b4fe0;--c2:#8b5cf6}
+  .layanan .c2{--c1:#ff7a1a;--c2:#ffc837}
+  .layanan .c3{--c1:#ef2d2d;--c2:#ff7a45}
+  .layanan .c4{--c1:#c026d3;--c2:#ff6ad5}
+  .layanan .c5{--c1:#0ea5e9;--c2:#38e1ff}
+  .layanan .c6{--c1:#0d9488;--c2:#2dd4bf}
+  .layanan .c7{--c1:#eab308;--c2:#fde047}
+  .layanan .c8{--c1:#16a34a;--c2:#4ade80}
+  .layanan .c9{--c1:#475569;--c2:#94a3b8}
 
   /* Banner */
   .baris{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;margin-top:28px}
@@ -161,6 +182,7 @@ if (!isset($h)) { header("Location: index.php"); exit; }
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
 </head>
 <body>
 
@@ -169,7 +191,7 @@ if (!isset($h)) { header("Location: index.php"); exit; }
 <aside class="side" id="menu-samping" aria-label="Menu utama">
   <div class="merek"><img src="img/logo.png" alt="Logo Arrivo">Arrivo</div>
   <nav class="menu">
-    <a class="aktif" style="--n:1" href="index.php"><span>🏠</span>Beranda</a>
+    <a class="aktif" style="--n:1" href="beranda.php"><span>🏠</span>Beranda</a>
     <a style="--n:2" href="index.php?panel=kereta"><span>🚆</span>Kereta</a>
     <a style="--n:3" href="index.php?panel=tiket"><span>🎫</span>Tiket Saya</a>
     <a style="--n:4" href="index.php?panel=promo"><span>🏷️</span>Promo</a>
@@ -217,15 +239,17 @@ if (!isset($h)) { header("Location: index.php"); exit; }
     </div>
 
     <div class="layanan">
-      <a href="index.php?panel=kereta"><i class="c1">🚆</i>Antar Kota</a>
-      <a href="#"><i class="c2">🚊</i>Lokal</a>
-      <a href="#"><i class="c3">🚇</i>Komuter</a>
-      <a href="#"><i class="c4">🚈</i>LRT</a>
-      <a href="#"><i class="c5">✈️</i>Bandara</a>
-      <a class="lain" href="#"><i>🏠</i>Hotel</a>
-      <a class="lain" href="#"><i>🚗</i>Taksi</a>
-      <a class="lain" href="#"><i>💳</i>Kartu Multi Trip</a>
-      <a class="lain" href="#"><i>▦</i>Lebih Banyak</a>
+      <a href="#" onclick="buka('kereta');return false"><i class="c1"><img src="img/antar-kota.jpg" alt=""></i>Antar Kota</a>
+      <a href="#"><i class="c2"><img src="img/lokal.jpg" alt=""></i>Lokal</a>
+      <a href="#"><i class="c3"><img src="img/komuter.jpg" alt=""></i>Komuter</a>
+      <a href="#"><i class="c4"><img src="img/lrt.jpg" alt=""></i>LRT</a>
+      <a href="#"><i class="c5"><img src="img/bandara.jpg" alt=""></i>Bandara</a>
+    </div>
+    <div class="layanan empat">
+      <a href="#"><i class="c6"><img src="img/hotel.jpg" alt=""></i>Hotel</a>
+      <a href="#"><i class="c7"><img src="img/taksi.jpg" alt=""></i>Taksi</a>
+      <a href="#"><i class="c8"><img src="img/kartu.jpg" alt=""></i>Kartu Multi Trip</a>
+      <a href="#"><i class="c9"><img src="img/lainnya.jpg" alt=""></i>Lebih Banyak</a>
     </div>
 
     <div class="baris">

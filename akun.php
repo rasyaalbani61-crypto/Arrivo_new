@@ -158,7 +158,7 @@ if (!empty($user["created_at"])) {
 <aside class="side" id="menu-samping" aria-label="Menu utama">
   <div class="merek"><img src="img/logo.png" alt="Logo Arrivo">Arrivo</div>
   <nav class="menu">
-    <a style="--n:1" href="index.php"><span>🏠</span>Beranda</a>
+    <a style="--n:1" href="beranda.php"><span>🏠</span>Beranda</a>
     <a style="--n:2" href="index.php?panel=kereta"><span>🚆</span>Kereta</a>
     <a style="--n:3" href="index.php?panel=tiket"><span>🎫</span>Tiket Saya</a>
     <a style="--n:4" href="index.php?panel=promo"><span>🏷️</span>Promo</a>
