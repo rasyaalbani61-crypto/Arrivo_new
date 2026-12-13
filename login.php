@@ -91,6 +91,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="pesan <?= $tipe ?>"><?= htmlspecialchars($pesan) ?></div>
   <?php endif; ?>
 
+  <?php if (isset($_GET["reset"]) && $_GET["reset"] === "sukses"): ?>
+    <div class="pesan sukses">Kata sandi berhasil diubah. Silakan masuk.</div>
+  <?php endif; ?>
+
   <!-- FORM MASUK -->
   <form method="POST" id="form-masuk" class="<?= $tab === 'masuk' ? '' : 'hide' ?>">
     <input type="hidden" name="aksi" value="login">

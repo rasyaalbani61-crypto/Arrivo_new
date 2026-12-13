@@ -1,14 +1,12 @@
 <?php
-// ================= PENGATURAN (isi sesuai punyamu) =================
-$GMAIL_USER         = "emailpengirim@gmail.com";   // Gmail yang dipakai untuk MENGIRIM
-$GMAIL_APP_PASSWORD = "xxxxxxxxxxxxxxxx";          // App Password 16 huruf (tanpa spasi)
-$BASE_URL           = "http://localhost/arrivo";   // alamat webmu
-$MODE_DEV           = true;                        // true = kalau email gagal, tampilkan tautan + detail error di layar
-// ====================================================================
+// ================= PENGATURAN =================
+$GMAIL_USER         = "rasyaalbani61@gmail.com";   // GANTI: Gmail pengirim
+$GMAIL_APP_PASSWORD = "ugawtkmxywmzvmny";          // GANTI kalau kamu buat yang baru (tanpa spasi)
+$MODE_DEV           = true;                        // true = kalau email gagal, OTP ditampilkan di layar (untuk tes)
+// ==============================================
 
-// Fungsi kirim email lewat SMTP Gmail (tanpa PHPMailer)
 function kirim_email($user, $pass, $to, $toName, $subject, $html, &$err) {
-    $ctx = stream_context_create(["ssl" => ["verify_peer" => false, "verify_peer_name" => false]]); // untuk localhost
+    $ctx = stream_context_create(["ssl" => ["verify_peer" => false, "verify_peer_name" => false]]);
     $fp = @stream_socket_client("tcp://smtp.gmail.com:587", $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
     if (!$fp) { $err = "Tidak bisa terhubung ke smtp.gmail.com ($errstr)"; return false; }
     stream_set_timeout($fp, 15);
@@ -58,62 +56,93 @@ try {
     die("Koneksi database gagal: " . $e->getMessage());
 }
 
+// tombol "ganti email / kirim ulang"
+if (isset($_GET["ulang"])) {
+    unset($_SESSION["reset_email"]);
+    header("Location: lupa.php"); exit;
+}
+
 $pesan = "";
 $tipe  = "error";
-$linkDev = "";
+$step  = isset($_SESSION["reset_email"]) ? 2 : 1;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $email = trim($_POST["email"] ?? "");
 
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $pesan = "Format email belum benar.";
-    } else {
-        $q = $pdo->prepare("SELECT id, nama FROM users WHERE email = ?");
-        $q->execute([$email]);
-        $user = $q->fetch(PDO::FETCH_ASSOC);
+    // ========== STEP 1: kirim OTP ==========
+    if (isset($_POST["kirim"])) {
+        $email = trim($_POST["email"] ?? "");
 
-        if (!$user) {
-            $pesan = "Email tidak terdaftar.";
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $pesan = "Format email belum benar.";
         } else {
-            // Mode dev: token 6 huruf (A-Z) disimpan polos supaya kelihatan di database.
-            // Mode asli: token panjang 64 karakter, yang disimpan hanya hash-nya.
-            if ($MODE_DEV) {
-                $token = "";
-                for ($i = 0; $i < 6; $i++) { $token .= chr(random_int(65, 90)); }
-                $simpan = $token;
+            $q = $pdo->prepare("SELECT id, nama FROM users WHERE email = ?");
+            $q->execute([$email]);
+            $user = $q->fetch(PDO::FETCH_ASSOC);
+
+            if (!$user) {
+                $pesan = "Email tidak terdaftar.";
             } else {
-                $token  = bin2hex(random_bytes(32));
-                $simpan = hash("sha256", $token);
-            }
-            $pdo->prepare("DELETE FROM password_resets WHERE user_id = ?")->execute([$user["id"]]);
-            $up = $pdo->prepare("INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))");
-            $up->execute([$user["id"], $simpan]);
+                $otp  = (string) random_int(100000, 999999);
+                $hash = password_hash($otp, PASSWORD_DEFAULT);
 
-            $link = $BASE_URL . "/reset.php?token=" . $token;
+                $pdo->prepare("DELETE FROM password_resets WHERE email = ?")->execute([$email]);
+                $pdo->prepare("INSERT INTO password_resets (email, otp_hash, expires_at)
+                               VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 5 MINUTE))")
+                    ->execute([$email, $hash]);
 
-            $isi = '
-              <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">
-                <h2 style="color:#0b3d91">Arrivo</h2>
-                <p>Halo ' . htmlspecialchars($user["nama"]) . ',</p>
-                <p>Kami menerima permintaan untuk mengatur ulang kata sandi akunmu.
-                   Klik tombol di bawah untuk melanjutkan. Tautan berlaku 30 menit.</p>
-                <p><a href="' . $link . '" style="display:inline-block;background:#e8590c;color:#fff;
-                   padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold">Verify it\'s you</a></p>
-                <p style="color:#667085;font-size:13px">Kalau bukan kamu yang meminta, abaikan email ini.</p>
-              </div>';
+                $isi = '
+                  <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">
+                    <h2 style="color:#0b3d91">Arrivo</h2>
+                    <p>Halo ' . htmlspecialchars($user["nama"]) . ',</p>
+                    <p>Gunakan kode OTP berikut untuk mengatur ulang kata sandi akunmu:</p>
+                    <p style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#e8590c">' . $otp . '</p>
+                    <p>Kode berlaku <b>5 menit</b>. Jangan bagikan ke siapa pun.</p>
+                    <p style="color:#667085;font-size:13px">Kalau bukan kamu yang meminta, abaikan email ini.</p>
+                  </div>';
 
-            $err = "";
-            if (kirim_email($GMAIL_USER, $GMAIL_APP_PASSWORD, $email, $user["nama"], "Atur ulang kata sandi Arrivo", $isi, $err)) {
-                $pesan = "Tautan telah dikirim ke email kamu. Cek kotak masuk atau folder spam.";
-                $tipe  = "sukses";
-            } else {
-                // Sementara: pesan error disembunyikan, hanya tampil tautan mode tes
-                if ($MODE_DEV) {
-                    $linkDev = $link;
+                $err = "";
+                if (kirim_email($GMAIL_USER, $GMAIL_APP_PASSWORD, $email, $user["nama"], "Kode OTP reset kata sandi Arrivo", $isi, $err)) {
+                    $_SESSION["reset_email"] = $email;
+                    $step  = 2;
+                    $pesan = "Kode OTP sudah dikirim. Cek kotak masuk atau folder spam.";
+                    $tipe  = "sukses";
+                } elseif ($MODE_DEV) {
+                    // email gagal, tapi di mode tes tetap lanjut dan OTP ditampilkan
+                    $_SESSION["reset_email"] = $email;
+                    $step  = 2;
+                    $pesan = "MODE TES - email gagal ($err). Kode OTP kamu: $otp";
+                    $tipe  = "sukses";
                 } else {
-                    $pesan = "Email gagal dikirim.";
+                    $pesan = "Email gagal dikirim. Coba lagi nanti.";
                 }
             }
+        }
+    }
+
+    // ========== STEP 2: verifikasi OTP ==========
+    if (isset($_POST["verifikasi"]) && isset($_SESSION["reset_email"])) {
+        $email = $_SESSION["reset_email"];
+        $kode  = trim($_POST["otp"] ?? "");
+        $step  = 2;
+
+        $q = $pdo->prepare("SELECT * FROM password_resets WHERE email = ? AND expires_at > NOW()");
+        $q->execute([$email]);
+        $row = $q->fetch(PDO::FETCH_ASSOC);
+
+        if (!$row) {
+            $pesan = "Kode OTP kedaluwarsa. Silakan kirim ulang.";
+        } elseif ($row["attempts"] >= 5) {
+            $pesan = "Terlalu banyak percobaan. Silakan kirim ulang kode.";
+        } elseif (password_verify($kode, $row["otp_hash"])) {
+            // OTP BENAR
+            $_SESSION["reset_verified"] = $email;
+            unset($_SESSION["reset_email"]);
+            $pdo->prepare("DELETE FROM password_resets WHERE email = ?")->execute([$email]);
+            header("Location: reset.php"); exit;
+        } else {
+            // OTP SALAH
+            $pdo->prepare("UPDATE password_resets SET attempts = attempts + 1 WHERE id = ?")->execute([$row["id"]]);
+            $pesan = "Kode OTP salah.";
         }
     }
 }
@@ -129,21 +158,39 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <body>
 <div class="box">
   <img src="img/logo.png" alt="Logo Arrivo" class="logo">
-  <h1>Lupa kata sandi</h1>
-  <p class="sub">Masukkan email akunmu, kami kirim tautan untuk mengatur ulang kata sandi.</p>
 
-  <?php if ($pesan): ?>
-    <div class="pesan <?= $tipe ?>"><?= htmlspecialchars($pesan) ?></div>
-  <?php endif; ?>
-  <?php if ($linkDev): ?>
-    <div class="pesan sukses">Mode tes, buka tautan ini: <a href="<?= htmlspecialchars($linkDev) ?>">atur ulang sandi</a></div>
+  <?php if ($step === 1): ?>
+    <h1>Lupa kata sandi</h1>
+    <p class="sub">Masukkan email akunmu, kami kirim kode OTP untuk mengatur ulang kata sandi.</p>
+
+    <?php if ($pesan): ?>
+      <div class="pesan <?= $tipe ?>"><?= htmlspecialchars($pesan) ?></div>
+    <?php endif; ?>
+
+    <form method="POST">
+      <label>Email</label>
+      <input type="email" name="email" placeholder="nama@email.com" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required>
+      <button class="btn" name="kirim">Kirim kode</button>
+    </form>
+
+  <?php else: ?>
+    <h1>Masukkan kode OTP</h1>
+    <p class="sub">Kode 6 digit dikirim ke <b><?= htmlspecialchars($_SESSION["reset_email"]) ?></b></p>
+
+    <?php if ($pesan): ?>
+      <div class="pesan <?= $tipe ?>"><?= htmlspecialchars($pesan) ?></div>
+    <?php endif; ?>
+
+    <form method="POST">
+      <label>Kode OTP</label>
+      <input type="text" name="otp" maxlength="6" inputmode="numeric" pattern="\d{6}"
+             placeholder="123456" autocomplete="one-time-code"
+             style="text-align:center;letter-spacing:8px;font-size:20px" required>
+      <button class="btn" name="verifikasi">Verifikasi</button>
+    </form>
+    <p class="foot"><a href="lupa.php?ulang=1">Kirim ulang / ganti email</a></p>
   <?php endif; ?>
 
-  <form method="POST">
-    <label>Email</label>
-    <input type="email" name="email" placeholder="nama@email.com" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required>
-    <button class="btn">Kirim tautan</button>
-  </form>
   <p class="foot"><a href="login.php">&larr; Kembali ke halaman masuk</a></p>
 </div>
 </body>

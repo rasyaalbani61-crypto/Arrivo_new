@@ -16,7 +16,8 @@ $q->execute([$email]);
 $user = $q->fetch(PDO::FETCH_ASSOC);
 
 // Cocokkan sandi dengan hash di database
-if ($user && $password === $user["password"]) {
+if ($user && password_verify($_POST["password"], $user["password"])) {
+    // login berhasil
     session_regenerate_id(true);
     $_SESSION["user_id"]   = $user["id"];
     $_SESSION["user_nama"] = $user["nama"];
