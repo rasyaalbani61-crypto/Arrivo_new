@@ -1,9 +1,8 @@
 <?php
 session_start();
-// Ganti "nama" kalau di login.php kamu menyimpan nama user dengan kunci session lain
-$nama = $_SESSION["nama"] ?? "Pengguna";
-$jam  = (int)date("H");
-$salam = $jam < 11 ? "Selamat Pagi" : ($jam < 15 ? "Selamat Siang" : ($jam < 19 ? "Selamat Sore" : "Selamat Malam"));
+$nama  = $_SESSION["nama"] ?? "Pengguna";
+$jam   = (int)date("H");
+$salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 ? "Selamat sore" : "Selamat malam"));
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -11,129 +10,241 @@ $salam = $jam < 11 ? "Selamat Pagi" : ($jam < 15 ? "Selamat Siang" : ($jam < 19 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beranda - Arrivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--ungu:#6d28d9;--ungu2:#8b5cf6;--biru:#2563eb;--oranye:#e8590c;--abu:#667085;--bg:#f5f6fb}
+  :root{
+    --navy:#0a2260; --biru:#2450e0; --oranye:#ff7a1a; --oranye-tua:#e8590c;
+    --tinta:#0f1b3d; --abu:#5f6b85; --bg:#eaf0fb; --putih:#fff;
+    --tinggi-bawah:64px;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Arial,Helvetica,sans-serif;background:#e9eaf2;color:#101828}
-  .app{max-width:480px;margin:0 auto;background:var(--bg);min-height:100vh;padding-bottom:84px;position:relative}
+  body{font-family:Figtree,system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tinta);min-height:100vh}
   a{text-decoration:none;color:inherit}
+  :focus-visible{outline:3px solid var(--oranye);outline-offset:3px;border-radius:10px}
 
-  /* Header */
-  .head{background:linear-gradient(160deg,#4f46e5,#7c3aed 60%,#a855f7);color:#fff;padding:22px 18px 90px;display:flex;justify-content:space-between;align-items:center}
-  .head small{opacity:.85;font-size:13px}
-  .head b{display:block;font-size:16px;margin-top:2px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .aksi{display:flex;gap:8px}
-  .bulat{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:17px}
+  /* ============ SIDEBAR MELAYANG ============ */
+  .side{position:fixed;top:16px;left:16px;bottom:16px;width:250px;z-index:20;
+    background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-radius:30px;padding:24px 14px 16px;display:flex;flex-direction:column;
+    box-shadow:0 18px 50px rgba(10,34,96,.16)}
+  .merek{display:flex;align-items:center;gap:12px;padding:0 10px 22px;font-size:24px;font-weight:800;color:var(--navy)}
+  .merek img{width:46px;height:46px;object-fit:contain}
+  .menu{display:flex;flex-direction:column;gap:6px}
+  .menu a{position:relative;display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:18px;
+    font-weight:500;color:var(--abu);transition:background .2s,color .2s,padding .2s}
+  .menu a span{font-size:22px;width:28px;text-align:center}
+  .menu a:hover{background:#f0f4ff;color:var(--navy);padding-left:22px}
+  .menu a.aktif{background:linear-gradient(120deg,#e4ecff,#f1f5ff);color:var(--biru);font-weight:700}
+  /* lampu sinyal oranye di menu aktif */
+  .menu a.aktif::before{content:"";position:absolute;left:-14px;top:50%;width:6px;height:26px;margin-top:-13px;
+    border-radius:0 6px 6px 0;background:var(--oranye)}
+  .bantuan{margin-top:auto;padding:16px;border-radius:22px;color:#fff;font-size:13px;line-height:1.45;
+    background:linear-gradient(150deg,var(--navy),var(--biru))}
+  .bantuan b{display:block;font-size:15px;margin-bottom:4px}
+  .bantuan a{display:inline-block;margin-top:10px;background:var(--oranye);color:#fff;font-weight:700;padding:8px 14px;border-radius:12px}
 
-  /* Kartu saldo */
-  .dompet{background:#fff;margin:-70px 14px 0;border-radius:18px;box-shadow:0 4px 18px rgba(16,24,40,.1);overflow:hidden}
-  .dompet-atas{display:flex;align-items:center;padding:16px 14px}
-  .saldo{flex:1.1;border-right:1px solid #eaecf0}
-  .saldo span{font-size:13px;font-weight:bold;color:var(--oranye)}
-  .saldo strong{display:block;font-size:20px;margin-top:4px}
-  .menu-mini{flex:1.6;display:flex;justify-content:space-around}
-  .menu-mini a{text-align:center;font-size:12px;color:#344054;font-weight:bold}
-  .menu-mini i{display:block;font-style:normal;font-size:22px;margin-bottom:4px}
-  .dompet-bawah{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid #eaecf0;font-size:13px;color:var(--abu)}
-  .premium{background:#fff4cc;color:#a16207;font-weight:bold;padding:8px 16px;border-radius:20px}
+  /* ============ KONTEN UTAMA ============ */
+  .utama{margin-left:282px;padding-bottom:40px}
+  .hero{position:relative;overflow:hidden;color:#fff;padding:36px 44px 130px;
+    background:radial-gradient(900px 400px at 85% -20%,#4f6dff55,transparent 60%),linear-gradient(135deg,var(--navy),#1a3fc4 70%,#3b4fe0);
+    border-radius:0 0 56px 56px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+  .rel{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;pointer-events:none}
+  .rel path{fill:none;vector-effect:non-scaling-stroke}
+  .hero>*:not(.rel){position:relative;z-index:1}
+  .sapa small{display:block;font-size:15px;opacity:.85}
+  .sapa h1{font-size:clamp(22px,3vw,34px);font-weight:800;margin-top:4px;text-transform:uppercase;letter-spacing:.01em;line-height:1.15}
+  .aksi{display:flex;gap:10px}
+  .bulat{width:44px;height:44px;border-radius:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);
+    display:flex;align-items:center;justify-content:center;font-size:19px;transition:background .2s}
+  .bulat:hover{background:rgba(255,255,255,.3)}
+
+  .isi{padding:0 44px}
+
+  /* Kartu ArrivoPay bergaya tiket */
+  .tiket-bungkus{margin-top:-84px;position:relative;z-index:2;filter:drop-shadow(0 18px 30px rgba(10,34,96,.2));animation:naik .6s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes naik{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  .tiket{background:var(--putih);border-radius:28px;
+    -webkit-mask:radial-gradient(circle 13px at 0 calc(100% - var(--tinggi-bawah)),#0000 98%,#000) left/51% 100% no-repeat,
+                 radial-gradient(circle 13px at 100% calc(100% - var(--tinggi-bawah)),#0000 98%,#000) right/51% 100% no-repeat;
+            mask:radial-gradient(circle 13px at 0 calc(100% - var(--tinggi-bawah)),#0000 98%,#000) left/51% 100% no-repeat,
+                 radial-gradient(circle 13px at 100% calc(100% - var(--tinggi-bawah)),#0000 98%,#000) right/51% 100% no-repeat}
+  .tiket-atas{display:flex;align-items:center;padding:26px 32px}
+  .saldo{flex:1}
+  .saldo small{font-size:14px;font-weight:700;color:var(--oranye-tua)}
+  .saldo strong{display:block;font-size:34px;font-weight:800;margin-top:2px}
+  .tiga{display:flex;gap:10px;flex:1.4;justify-content:flex-end}
+  .tiga a{flex:0 1 130px;text-align:center;padding:12px 8px;border-radius:18px;font-weight:700;font-size:14px;transition:background .2s,transform .2s}
+  .tiga a:hover{background:#eef3ff;transform:translateY(-3px)}
+  .tiga i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
+  .tiket-bawah{height:var(--tinggi-bawah);margin:0 28px;border-top:2px dashed #d6ddee;display:flex;align-items:center;justify-content:space-between;color:var(--abu);font-size:14px}
+  .level{background:#e6f6ff;color:#0369a1;font-weight:700;padding:9px 18px;border-radius:999px}
 
   /* Layanan */
-  .layanan{display:grid;grid-template-columns:repeat(5,1fr);gap:14px 4px;padding:20px 12px 6px;text-align:center;font-size:12px}
-  .layanan i{display:flex;width:56px;height:56px;margin:0 auto 6px;border-radius:50%;align-items:center;justify-content:center;font-style:normal;font-size:24px;color:#fff}
-  .layanan .l2 i{background:#eaf1ff;color:var(--biru)}
-  .c1{background:linear-gradient(135deg,#4338ca,#6366f1)}.c2{background:linear-gradient(135deg,#f97316,#fbbf24)}
+  .layanan{display:grid;grid-template-columns:repeat(9,1fr);gap:10px;margin-top:34px;text-align:center;font-size:14px}
+  .layanan a{display:block;padding:8px 2px;border-radius:20px;transition:background .2s}
+  .layanan a:hover{background:rgba(255,255,255,.7)}
+  .layanan i{display:flex;width:64px;height:64px;margin:0 auto 8px;border-radius:22px;align-items:center;justify-content:center;
+    font-style:normal;font-size:28px;color:#fff;transition:transform .25s,box-shadow .25s}
+  .layanan a:hover i{transform:translateY(-5px) rotate(-3deg);box-shadow:0 12px 22px rgba(36,80,224,.28)}
+  .c1{background:linear-gradient(135deg,#3730a3,#6366f1)}.c2{background:linear-gradient(135deg,#f97316,#fbbf24)}
   .c3{background:linear-gradient(135deg,#dc2626,#f97316)}.c4{background:linear-gradient(135deg,#c026d3,#e879f9)}
   .c5{background:linear-gradient(135deg,#0ea5e9,#38bdf8)}
+  .lain i{background:#fff;color:var(--biru);box-shadow:0 4px 12px rgba(10,34,96,.08)}
 
   /* Banner */
-  .banner{margin:18px 14px 0;border-radius:16px;padding:18px;color:#fff;background:linear-gradient(120deg,#4f46e5,#9333ea 60%,#ec4899)}
-  .banner h3{font-size:19px}
-  .banner h3 em{font-style:normal;font-size:11px;background:#fff;color:#be123c;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:middle}
-  .banner p{font-size:13px;margin:6px 0 12px;opacity:.95;max-width:260px}
-  .banner a{display:inline-block;background:#fff;color:var(--biru);font-weight:bold;font-size:14px;padding:10px 26px;border-radius:10px}
-  .iklan{margin:14px 14px 0;border-radius:16px;height:130px;background:linear-gradient(120deg,#fef3c7,#fde68a);display:flex;align-items:center;justify-content:space-between;padding:0 20px;border:1px solid #e5e7eb}
-  .iklan b{font-size:34px;color:#1e3a8a}.iklan span{font-size:15px;font-weight:bold;color:#b45309}
+  .baris{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;margin-top:28px}
+  .live{position:relative;overflow:hidden;border-radius:30px;padding:32px;color:#fff;
+    background:linear-gradient(120deg,#1e3fd0,#6d3df0 65%,#c43fb5)}
+  .live h2{font-size:28px;font-weight:800}
+  .live h2 em{font-style:normal;font-size:12px;background:#fff;color:#be123c;padding:3px 10px;border-radius:8px;margin-left:8px;vertical-align:middle}
+  .live p{margin:8px 0 18px;max-width:340px;opacity:.95;line-height:1.5}
+  .live .btn{display:inline-block;background:#fff;color:var(--biru);font-weight:800;padding:12px 26px;border-radius:14px;transition:transform .2s}
+  .live .btn:hover{transform:translateY(-2px)}
+  /* jalur stasiun dekoratif */
+  .jalur{position:absolute;right:28px;top:30px;display:flex;align-items:center;gap:0;opacity:.9}
+  .jalur b{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.25)}
+  .jalur s{width:46px;height:0;border-top:3px dotted rgba(255,255,255,.7)}
+  .jalur b.hot{background:var(--oranye);box-shadow:0 0 0 5px rgba(255,122,26,.35)}
+  .iklan{border-radius:30px;padding:28px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:linear-gradient(135deg,#fff3c4,#fde08a);color:#1e3a8a}
+  .iklan b{font-size:56px;font-weight:800;line-height:1}
+  .iklan sup{font-size:18px}
+  .iklan span{font-weight:800;color:#b45309;text-align:right;line-height:1.3}
 
   /* Seksi geser */
-  .seksi{display:flex;justify-content:space-between;align-items:center;margin:26px 14px 12px}
-  .seksi h2{font-size:19px}
-  .seksi a{border:1.5px solid var(--biru);color:var(--biru);font-weight:bold;font-size:13px;padding:8px 16px;border-radius:12px}
-  .geser{display:flex;gap:12px;overflow-x:auto;padding:0 14px;scroll-snap-type:x mandatory}
+  .seksi{display:flex;justify-content:space-between;align-items:center;margin:38px 0 14px}
+  .seksi h2{font-size:24px;font-weight:800}
+  .seksi a{background:#fff;color:var(--biru);font-weight:700;font-size:14px;padding:9px 18px;border-radius:999px;transition:background .2s}
+  .seksi a:hover{background:#dfe8ff}
+  .geser{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:none}
   .geser::-webkit-scrollbar{display:none}
-  .kartu{flex:0 0 78%;scroll-snap-align:start}
-  .kartu .gbr{height:105px;border-radius:14px;margin-bottom:8px}
-  .kartu p{font-size:13px;font-weight:bold;line-height:1.4}
+  .kartu{flex:0 0 min(340px,80%);scroll-snap-align:start}
+  .kartu .gbr{height:150px;border-radius:26px;margin-bottom:10px;transition:transform .25s}
+  .kartu:hover .gbr{transform:translateY(-4px)}
+  .kartu p{font-weight:700;line-height:1.4;padding:0 4px}
   .g1{background:linear-gradient(120deg,#064e3b,#16a34a)}.g2{background:linear-gradient(120deg,#1e1b4b,#4338ca)}
   .g3{background:linear-gradient(120deg,#0f766e,#14b8a6)}.g4{background:linear-gradient(120deg,#9a3412,#f97316)}
 
-  /* Navigasi bawah */
-  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;display:flex;justify-content:space-around;padding:10px 0 14px;box-shadow:0 -2px 12px rgba(16,24,40,.08)}
-  .nav a{text-align:center;font-size:12px;color:var(--abu)}
-  .nav a i{display:block;font-style:normal;font-size:22px;margin-bottom:2px}
-  .nav a.aktif{color:var(--biru);font-weight:bold}
+  /* ============ HP / LAYAR KECIL ============ */
+  @media (max-width:980px){
+    .layanan{grid-template-columns:repeat(5,1fr)}
+    .baris{grid-template-columns:1fr}
+  }
+  @media (max-width:860px){
+    .side{top:auto;left:12px;right:12px;bottom:12px;width:auto;padding:8px;border-radius:26px;flex-direction:row}
+    .merek,.bantuan{display:none}
+    .menu{flex-direction:row;width:100%;justify-content:space-around;gap:2px}
+    .menu a{flex-direction:column;gap:2px;padding:8px 10px;font-size:12px;border-radius:16px}
+    .menu a:hover{padding-left:10px}
+    .menu a span{font-size:21px}
+    .menu a.aktif::before{left:50%;top:auto;bottom:-8px;width:22px;height:5px;margin:0 0 0 -11px;border-radius:6px 6px 0 0}
+    .utama{margin-left:0;padding-bottom:100px}
+    .hero{padding:26px 20px 120px;border-radius:0 0 40px 40px}
+    .isi{padding:0 16px}
+    .tiket-atas{flex-direction:column;align-items:stretch;gap:12px;padding:20px}
+    .tiga{justify-content:space-around}
+    .saldo strong{font-size:28px}
+    .tiket-bawah{margin:0 20px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="app">
 
-  <div class="head">
-    <div><small><?= $salam ?></small><b><?= htmlspecialchars(strtoupper($nama)) ?></b></div>
-    <div class="aksi"><div class="bulat">🛒</div><div class="bulat">✉️</div></div>
+<aside class="side">
+  <div class="merek"><img src="img/logo.png" alt="Logo Arrivo">Arrivo</div>
+  <nav class="menu">
+    <a class="aktif" href="beranda.php"><span>🏠</span>Beranda</a>
+    <a href="kereta.php"><span>🚆</span>Kereta</a>
+    <a href="tiket.php"><span>🎫</span>Tiket Saya</a>
+    <a href="promo.php"><span>🏷️</span>Promo</a>
+    <a href="akun.php"><span>👤</span>Akun</a>
+  </nav>
+  <div class="bantuan">
+    <b>Butuh bantuan?</b>
+    Tim kami siap membantu perjalananmu.
+    <a href="#">Hubungi kami</a>
   </div>
+</aside>
 
-  <div class="dompet">
-    <div class="dompet-atas">
-      <div class="saldo"><span>ArrivoPay</span><strong>Rp0 &rsaquo;</strong></div>
-      <div class="menu-mini">
-        <a href="#"><i>📷</i>Scan</a>
-        <a href="#"><i>➕</i>Top Up</a>
-        <a href="#"><i>🕘</i>Riwayat</a>
+<main class="utama">
+
+  <header class="hero">
+    <div class="sapa">
+      <small><?= $salam ?></small>
+      <h1><?= htmlspecialchars($nama) ?></h1>
+    </div>
+    <div class="aksi">
+      <a class="bulat" href="#" aria-label="Keranjang">🛒</a>
+      <a class="bulat" href="#" aria-label="Pesan">✉️</a>
+    </div>
+    <!-- rel kereta dekoratif -->
+    <svg class="rel" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 120 C 250 40, 500 150, 1000 50" stroke="rgba(255,255,255,.22)" stroke-width="10"/>
+      <path d="M0 120 C 250 40, 500 150, 1000 50" stroke="rgba(255,138,61,.75)" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round"/>
+    </svg>
+  </header>
+
+  <div class="isi">
+
+    <div class="tiket-bungkus">
+      <div class="tiket">
+        <div class="tiket-atas">
+          <div class="saldo"><small>ArrivoPay</small><strong>Rp0 &rsaquo;</strong></div>
+          <div class="tiga">
+            <a href="#"><i>📷</i>Scan</a>
+            <a href="#"><i>➕</i>Top Up</a>
+            <a href="#"><i>🕘</i>Riwayat</a>
+          </div>
+        </div>
+        <div class="tiket-bawah">
+          <span>🪙 <b>0</b> Poin</span>
+          <a class="level" href="#">🌱 Beginner &rsaquo;</a>
+        </div>
       </div>
     </div>
-    <div class="dompet-bawah"><span>🪙 <b>0</b> Poin</span><span class="premium">Premium &rsaquo;</span></div>
-  </div>
 
-  <div class="layanan">
-    <a href="#"><i class="c1">🚆</i>Antar Kota</a>
-    <a href="#"><i class="c2">🚊</i>Lokal</a>
-    <a href="#"><i class="c3">🚇</i>Komuter</a>
-    <a href="#"><i class="c4">🚈</i>LRT</a>
-    <a href="#"><i class="c5">✈️</i>Bandara</a>
-  </div>
-  <div class="layanan" style="grid-template-columns:repeat(4,1fr);padding-top:8px">
-    <a class="l2" href="#"><i>🏠</i>Hotel</a>
-    <a class="l2" href="#"><i>🚗</i>Taksi</a>
-    <a class="l2" href="#"><i>💳</i>Kartu Multi Trip</a>
-    <a class="l2" href="#"><i>▦</i>Lebih Banyak</a>
-  </div>
+    <div class="layanan">
+      <a href="#"><i class="c1">🚆</i>Antar Kota</a>
+      <a href="#"><i class="c2">🚊</i>Lokal</a>
+      <a href="#"><i class="c3">🚇</i>Komuter</a>
+      <a href="#"><i class="c4">🚈</i>LRT</a>
+      <a href="#"><i class="c5">✈️</i>Bandara</a>
+      <a class="lain" href="#"><i>🏠</i>Hotel</a>
+      <a class="lain" href="#"><i>🚗</i>Taksi</a>
+      <a class="lain" href="#"><i>💳</i>Kartu Multi Trip</a>
+      <a class="lain" href="#"><i>▦</i>Lebih Banyak</a>
+    </div>
 
-  <div class="banner">
-    <h3>Live Tracking <em>Baru ✦</em></h3>
-    <p>Lihat lokasi dan status perjalanan kereta kamu secara real-time.</p>
-    <a href="#">Buka Live Tracking</a>
+    <div class="baris">
+      <section class="live">
+        <div class="jalur" aria-hidden="true"><b></b><s></s><b></b><s></s><b class="hot"></b></div>
+        <h2>Live Tracking <em>Baru ✦</em></h2>
+        <p>Lihat lokasi dan status perjalanan kereta kamu secara real-time.</p>
+        <a class="btn" href="#">Buka Live Tracking</a>
+      </section>
+      <section class="iklan">
+        <b>81<sup>th</sup></b>
+        <span>PESAN MUDAH,<br>TIBA TEPAT WAKTU</span>
+      </section>
+    </div>
+
+    <div class="seksi"><h2>Promo terbaru</h2><a href="#">Lihat semua</a></div>
+    <div class="geser">
+      <a class="kartu" href="#"><div class="gbr g1"></div><p>THE NUSANTARA EXPLORER</p></a>
+      <a class="kartu" href="#"><div class="gbr g2"></div><p>THE NIGHT TRAIN, DISKON 20%</p></a>
+    </div>
+
+    <div class="seksi"><h2>Artikel pilihan</h2><a href="#">Lihat semua</a></div>
+    <div class="geser">
+      <a class="kartu" href="#"><div class="gbr g3"></div><p>Persiapan Armada Menjelang Libur Akhir Tahun</p></a>
+      <a class="kartu" href="#"><div class="gbr g4"></div><p>Angkutan Barang Kereta Api Terus Meningkat</p></a>
+    </div>
+
   </div>
+</main>
 
-  <div class="iklan"><b>81<sup style="font-size:12px">th</sup></b><span>SEMAKIN<br>MELAYANI</span></div>
-
-  <div class="seksi"><h2>Promo Terbaru</h2><a href="#">Lihat Semua</a></div>
-  <div class="geser">
-    <div class="kartu"><div class="gbr g1"></div><p>THE NUSANTARA EXPLORER</p></div>
-    <div class="kartu"><div class="gbr g2"></div><p>THE NIGHT TRAIN, DISKON 20%</p></div>
-  </div>
-
-  <div class="seksi"><h2>Artikel Pilihan</h2><a href="#">Lihat Semua</a></div>
-  <div class="geser">
-    <div class="kartu"><div class="gbr g3"></div><p>Persiapan Armada Menjelang Libur Akhir Tahun</p></div>
-    <div class="kartu"><div class="gbr g4"></div><p>Angkutan Barang Kereta Api Terus Meningkat</p></div>
-  </div>
-
-  <nav class="nav">
-    <a class="aktif" href="beranda.php"><i>🏠</i>Beranda</a>
-    <a href="#"><i>🚆</i>Kereta</a>
-    <a href="#"><i>🎫</i>Tiket Saya</a>
-    <a href="#"><i>🏷️</i>Promo</a>
-    <a href="#"><i>👤</i>Akun</a>
-  </nav>
-</div>
 </body>
 </html>

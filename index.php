@@ -10,6 +10,19 @@ $TIER = [
 ];
 // =======================================================================================
 
+// ============ ARTIKEL PILIHAN: berita KAI (ringkasan sendiri, klik untuk baca sumbernya) ============
+// Untuk menambah artikel: [judul, ringkasan, sumber dan tanggal, link]
+$ARTIKEL = [
+    ["Tiket KAI untuk Nataru terjual 1,56 juta", "Data 13 Desember pukul 07.00: sekitar 43% dari 3,6 juta kursi sudah terjual.", "SINDOnews, 13 Des 2026",
+     "https://daerah.sindonews.com/read/1782913/174/h-4-nataru-156-juta-tiket-kereta-api-ludes-jakarta-jogja-rute-paling-favorit-1797153128"],
+    ["Diskon 30% kereta ekonomi komersial", "Berlaku untuk perjalanan 22 Desember 2026 sampai 4 Januari 2027.", "Beritasatu, 13 Des 2026",
+     "https://beritasatu.com/dki-jakarta/3047985/tiket-kereta-api-nataru-daop-1-jakarta-masih-tersisa-415850-kursi"],
+    ["Daop 6 Yogyakarta masih punya kursi Nataru", "Tersedia 245.091 tempat duduk, sebagian besar untuk kereta jarak jauh.", "ANTARA, 13 Des 2026",
+     "https://megapolitan.antaranews.com/berita/569311/245091-tiket-kereta-api-daop-6-yogyakarta-masih-tersedia-untuk-periode-libur-nataru"],
+    ["KAI Sumut jual 32.726 tiket Nataru", "Angka per 8 Desember untuk berbagai tujuan di Sumatera Utara.", "VIVA Medan, 9 Des 2026",
+     "https://medan.viva.co.id/sumut/16094-kai-sumut-catat-32726-tiket-kereta-api-nataru-20262027-ludes-terjual"],
+];
+
 // ============ DAFTAR STASIUN & TARIF (simulasi) ============
 // Angka stasiun = jarak km dari Jakarta Gambir (perkiraan). Harga = jarak x tarif per km kelas.
 $STASIUN = [
@@ -26,24 +39,31 @@ function hitung_tarif($STASIUN, $KELAS, $asal, $tujuan, $kelas, $jml) {
 }
 // ==========================================================
 
-// Proteksi halaman: kalau belum login, kembalikan ke login
-if (!isset($_SESSION["user_id"])) {
-    header("Location: login.php");
-    exit;
-}
 require "koneksi.php";
 
-// Data user untuk halaman Akun
-$q = $pdo->prepare("SELECT nama, email, no_hp FROM users WHERE id = ?");
-$q->execute([$_SESSION["user_id"]]);
-$u = $q->fetch(PDO::FETCH_ASSOC);
-if (!$u) { header("Location: logout.php"); exit; }
+$login = isset($_SESSION["user_id"]);
+$u = ["nama" => "", "email" => "", "no_hp" => ""];
+if ($login) {
+    // Data user untuk halaman Akun
+    $q = $pdo->prepare("SELECT nama, email, no_hp FROM users WHERE id = ?");
+    $q->execute([$_SESSION["user_id"]]);
+    $u = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$u) { header("Location: logout.php"); exit; }
+}
 
 $nama  = $u["nama"];
 $jam   = (int)date("H");
 $salam = $jam < 11 ? "Selamat Pagi" : ($jam < 15 ? "Selamat Siang" : ($jam < 19 ? "Selamat Sore" : "Selamat Malam"));
 // ---------- Proses form: pesan tiket & batalkan tiket ----------
 $flash = null; $panelAwal = "beranda"; $old = [];
+$panelBoleh = ["beranda", "kereta", "tiket", "promo", "riwayat", "akun", "artikel"];
+if (in_array($_GET["panel"] ?? "", $panelBoleh, true)) $panelAwal = $_GET["panel"];
+// Isian tiket yang dibuat sebelum login dikembalikan setelah login
+if ($login && isset($_SESSION["draft"])) {
+    $old = $_SESSION["draft"]; $panelAwal = "kereta";
+    $flash = ["sukses", "Kamu sudah masuk. Periksa pesananmu, lalu tekan Pesan Tiket."];
+    unset($_SESSION["draft"]);
+}
 if (isset($_SESSION["flash"])) {
     $flash = $_SESSION["flash"];
     $panelAwal = $_SESSION["panel"] ?? "beranda";
@@ -53,7 +73,12 @@ if (isset($_SESSION["flash"])) {
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $aksi = $_POST["aksi"] ?? "";
 
-    if ($aksi === "pesan") {
+    if (!$login) {
+        // Tamu menekan Pesan Tiket: simpan isian, lalu ke halaman login
+        if ($aksi === "pesan") $_SESSION["draft"] = $_POST;
+        header("Location: login.php?perlu=1"); exit;
+
+    } elseif ($aksi === "pesan") {
         $old = $_POST; $panelAwal = "kereta";
         $asal   = $_POST["asal"] ?? "";   $tujuan = $_POST["tujuan"] ?? "";
         $tgl    = $_POST["tanggal"] ?? ""; $kelas  = $_POST["kelas"] ?? "";
@@ -119,6 +144,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 // Hitung pemesanan berhasil + ambil riwayat (aman kalau tabel pemesanan belum dibuat)
 $jumlah = 0;
 $riwayat = [];
+if ($login) {
 try {
     $c = $pdo->prepare("SELECT COUNT(*) FROM pemesanan WHERE user_id = ? AND status = 'berhasil'");
     $c->execute([$_SESSION["user_id"]]);
@@ -128,6 +154,7 @@ try {
     $r->execute([$_SESSION["user_id"]]);
     $riwayat = $r->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) { /* tabel belum ada: dianggap 0 pemesanan */ }
+}
 
 // Tiket aktif = berhasil & belum lewat tanggal berangkat (urut paling dekat)
 $tiket = array_values(array_filter($riwayat, function ($x) {
@@ -326,6 +353,11 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
     #p-riwayat .isi{width:min(760px,calc(100% - 48px));padding:28px 0}
     #p-akun .isi{width:min(560px,calc(100% - 48px));padding:28px 0}
   }
+
+  .masuk-atas{display:inline-block;border:0;border-radius:20px;background:#fff;color:var(--tua);font:inherit;font-weight:700;font-size:14px;padding:10px 20px;cursor:pointer;flex:none}
+  .sumber{display:block;color:var(--abu);font-size:12px;margin-top:4px}
+  .artikel{display:block}.artikel p{font-size:14px;margin-top:6px}
+  @media(min-width:900px){#p-artikel .isi{width:min(760px,calc(100% - 48px));padding:28px 0}}
 </style>
 </head>
 <body>
@@ -335,8 +367,12 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
   <section id="p-beranda">
     <div class="head">
       <img src="img/logo.png" alt="Arrivo" class="logo">
-      <div class="sapa"><small><?= $salam ?></small><b><?= $h(strtoupper($nama)) ?></b></div>
-      <div class="bulat">🛒</div><div class="bulat">✉️</div>
+      <div class="sapa"><small><?= $salam ?></small><b><?= $login ? $h(strtoupper($nama)) : "Selamat datang di Arrivo" ?></b></div>
+      <?php if ($login): ?>
+        <div class="bulat">🛒</div><div class="bulat">✉️</div>
+      <?php else: ?>
+        <a href="login.php" class="masuk-atas">Masuk</a>
+      <?php endif; ?>
     </div>
 
     <div class="dompet">
@@ -348,7 +384,7 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
           <a href="#" onclick="buka('riwayat');return false"><i>🕘</i>Riwayat</a>
         </div>
       </div>
-      <div class="bawah"><span>🪙 <b>0</b> Poin</span><a href="#" class="premium t-<?= $tier["kode"] ?>" onclick="buka('riwayat');return false"><?= $tier["ikon"] ?> <?= $h($tier["nama"]) ?> &rsaquo;</a></div>
+      <div class="bawah"><span>🪙 <b>0</b> Poin</span><?php if ($login): ?><a href="#" class="premium t-<?= $tier["kode"] ?>" onclick="buka('riwayat');return false"><?= $tier["ikon"] ?> <?= $h($tier["nama"]) ?> &rsaquo;</a><?php else: ?><a href="login.php" class="premium t-beginner">Masuk / Daftar &rsaquo;</a><?php endif; ?></div>
     </div>
 
     <div class="lw">
@@ -384,12 +420,13 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
       <div class="kartu"><div class="gbr g4"></div><p>CASHBACK ARRIVOPAY 15%</p></div>
     </div>
 
-    <div class="seksi"><h2>Artikel Pilihan</h2><a href="#">Lihat Semua</a></div>
+    <div class="seksi"><h2>Artikel Pilihan</h2><a href="#" onclick="buka('artikel');return false">Lihat Semua</a></div>
     <div class="geser">
-      <div class="kartu"><div class="gbr g3"></div><p>Persiapan Armada Menjelang Libur Akhir Tahun</p></div>
-      <div class="kartu"><div class="gbr g4"></div><p>Angkutan Barang Kereta Api Terus Meningkat</p></div>
-      <div class="kartu"><div class="gbr g1"></div><p>Tips Perjalanan Kereta Jarak Jauh yang Nyaman</p></div>
-      <div class="kartu"><div class="gbr g2"></div><p>Mengenal Jalur Kereta Cepat dan Layanannya</p></div>
+      <?php foreach ($ARTIKEL as $i => $a): ?>
+        <a class="kartu" href="<?= $h($a[3]) ?>" target="_blank" rel="noopener">
+          <div class="gbr g<?= $i % 4 + 1 ?>"></div><p><?= $h($a[0]) ?></p><small class="sumber"><?= $h($a[2]) ?></small>
+        </a>
+      <?php endforeach; ?>
     </div>
   </section>
 
@@ -449,7 +486,9 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
     <div class="judul">Tiket Saya</div>
     <div class="isi">
       <?php if ($flash && $panelAwal === "tiket"): ?><div class="alert <?= $h($flash[0]) ?>"><?= $h($flash[1]) ?></div><?php endif; ?>
-      <?php if (!$tiket): ?>
+      <?php if (!$login): ?>
+        <div class="kosong" style="padding:40px 10px"><i>🎫</i>Masuk untuk melihat tiketmu.<br><a href="login.php" class="tombol">Masuk / Daftar</a></div>
+      <?php elseif (!$tiket): ?>
         <div class="kosong" style="padding:40px 10px"><i>🎫</i>Belum ada tiket aktif.<br><a href="#" class="tombol" onclick="buka('kereta');return false">Pesan Tiket</a></div>
       <?php else: foreach ($tiket as $x): ?>
         <div class="tiket">
@@ -474,6 +513,18 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
     </div>
   </section>
 
+  <!-- ================= ARTIKEL ================= -->
+  <section id="p-artikel" class="hide">
+    <div class="judul"><span class="back" onclick="buka('beranda')">&lsaquo;</span>Artikel Pilihan</div>
+    <div class="isi">
+      <?php foreach ($ARTIKEL as $a): ?>
+        <a class="kf artikel" href="<?= $h($a[3]) ?>" target="_blank" rel="noopener">
+          <h3><?= $h($a[0]) ?></h3><p><?= $h($a[1]) ?></p><small class="sumber"><?= $h($a[2]) ?></small>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </section>
+
   <!-- ================= PROMO ================= -->
   <section id="p-promo" class="hide">
     <div class="judul">Promo</div>
@@ -488,6 +539,9 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
   <section id="p-riwayat" class="hide">
     <div class="judul"><span class="back" onclick="buka('beranda')">&lsaquo;</span>Riwayat</div>
     <div class="isi">
+      <?php if (!$login): ?>
+        <div class="kosong" style="padding:40px 10px"><i>🧾</i>Masuk untuk melihat riwayat dan tingkat member.<br><a href="login.php" class="tombol">Masuk / Daftar</a></div>
+      <?php else: ?>
       <div class="tier t-<?= $tier["kode"] ?>">
         <small>Tingkat member kamu</small>
         <h3><?= $tier["ikon"] ?> <?= $h($tier["nama"]) ?></h3>
@@ -514,6 +568,7 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
           <div class="kanan">Rp<?= number_format((int)$x["total"], 0, ",", ".") ?><br><span class="stat <?= $h($x["status"]) ?>"><?= $h(ucfirst($x["status"])) ?></span></div>
         </div>
       <?php endforeach; endif; ?>
+      <?php endif; ?>
     </div>
   </section>
 
@@ -521,6 +576,7 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
   <section id="p-akun" class="hide">
     <div class="judul">Akun</div>
     <div class="isi">
+      <?php if ($login): ?>
       <div class="profil">
         <div class="avatar"><?= $h(strtoupper(mb_substr($nama, 0, 1))) ?></div>
         <h3><?= $h($nama) ?></h3>
@@ -528,6 +584,7 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
         <div class="baris"><span>No. HP</span><b><?= $h($u["no_hp"]) ?></b></div>
       </div>
       <a class="keluar" href="logout.php">Keluar</a>
+      <?php endif; ?>
     </div>
   </section>
 
@@ -543,7 +600,10 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
 
 <script>
 var tombol = document.querySelectorAll(".nav button");
+var LOGIN = <?= json_encode($login) ?>;
 function buka(p) {
+  // Tamu yang membuka Akun diarahkan ke halaman login
+  if (p === "akun" && !LOGIN) { location.href = "login.php"; return; }
   document.querySelectorAll("section").forEach(function (s) { s.classList.toggle("hide", s.id !== "p-" + p); });
   tombol.forEach(function (b) { b.classList.toggle("on", b.dataset.p === p); });
   window.scrollTo(0, 0);
