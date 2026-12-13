@@ -1,12 +1,11 @@
 <?php
 // ================= PENGATURAN =================
-$GMAIL_USER         = "rasyaalbani61@gmail.com";   // GANTI: Gmail pengirim
-$GMAIL_APP_PASSWORD = "ugawtkmxywmzvmny";          // GANTI kalau kamu buat yang baru (tanpa spasi)
-$MODE_DEV           = true;                        // true = kalau email gagal, OTP ditampilkan di layar (untuk tes)
+require __DIR__ . "/config_email.php"; // $GMAIL_USER dan $GMAIL_APP_PASSWORD
+$MODE_DEV = false; // true hanya untuk tes lokal: OTP tampil di layar
 // ==============================================
 
 function kirim_email($user, $pass, $to, $toName, $subject, $html, &$err) {
-    $ctx = stream_context_create(["ssl" => ["verify_peer" => false, "verify_peer_name" => false]]);
+    $ctx = stream_context_create(["ssl" => ["peer_name" => "smtp.gmail.com"]]);
     $fp = @stream_socket_client("tcp://smtp.gmail.com:587", $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
     if (!$fp) { $err = "Tidak bisa terhubung ke smtp.gmail.com ($errstr)"; return false; }
     stream_set_timeout($fp, 15);

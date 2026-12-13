@@ -11,7 +11,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["keluar"])) {
         setcookie(session_name(), "", time() - 42000, $p["path"], $p["domain"], $p["secure"], $p["httponly"]);
     }
     session_destroy();
-    header("Location: login.php"); exit;
+    header("Location: index.php"); exit;
 }
 
 // ===== Cek login (menerima beberapa kemungkinan kunci session) =====
@@ -158,10 +158,10 @@ if (!empty($user["created_at"])) {
 <aside class="side" id="menu-samping" aria-label="Menu utama">
   <div class="merek"><img src="img/logo.png" alt="Logo Arrivo">Arrivo</div>
   <nav class="menu">
-    <a style="--n:1" href="beranda.php"><span>🏠</span>Beranda</a>
-    <a style="--n:2" href="#"><span>🚆</span>Kereta</a>
-    <a style="--n:3" href="#"><span>🎫</span>Tiket Saya</a>
-    <a style="--n:4" href="#"><span>🏷️</span>Promo</a>
+    <a style="--n:1" href="index.php"><span>🏠</span>Beranda</a>
+    <a style="--n:2" href="index.php?panel=kereta"><span>🚆</span>Kereta</a>
+    <a style="--n:3" href="index.php?panel=tiket"><span>🎫</span>Tiket Saya</a>
+    <a style="--n:4" href="index.php?panel=promo"><span>🏷️</span>Promo</a>
     <a class="aktif" style="--n:5" href="akun.php"><span>👤</span>Akun</a>
   </nav>
   <div class="bantuan">
@@ -199,7 +199,7 @@ if (!empty($user["created_at"])) {
     </section>
 
     <section class="kotak">
-      <a class="pilih" href="#"><i>🎫</i>Tiket saya<em>&rsaquo;</em></a>
+      <a class="pilih" href="index.php?panel=tiket"><i>🎫</i>Tiket saya<em>&rsaquo;</em></a>
       <a class="pilih" href="lupa.php"><i>🔒</i>Ubah kata sandi<em>&rsaquo;</em></a>
       <a class="pilih" href="#"><i>💬</i>Pusat bantuan<em>&rsaquo;</em></a>
     </section>

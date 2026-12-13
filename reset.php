@@ -27,7 +27,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     } elseif ($pass1 !== $pass2) {
         $pesan = "Konfirmasi kata sandi tidak sama.";
     } else {
-        $hash = $pass1;
+        $hash = password_hash($pass1, PASSWORD_DEFAULT);
         $pdo->prepare("UPDATE users SET password = ? WHERE email = ?")->execute([$hash, $email]);
 
         unset($_SESSION["reset_verified"]);
