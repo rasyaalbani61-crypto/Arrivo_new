@@ -34,6 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $_SESSION["user_id"]   = $user["id"];
             $_SESSION["user_nama"] = $user["nama"];
             header("Location: " . tujuan_login());
+            header("Content-Length: 0");
             exit;
         }
         $pesan = "Email atau kata sandi salah.";

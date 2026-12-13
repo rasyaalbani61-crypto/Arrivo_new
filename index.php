@@ -13,8 +13,8 @@ $TIER = [
 // ============ ARTIKEL PILIHAN: berita KAI (ringkasan sendiri, klik untuk baca sumbernya) ============
 // Untuk menambah artikel: [judul, ringkasan, sumber dan tanggal, link]
 $ARTIKEL = [
-    ["Tiket KAI untuk Nataru terjual 1,56 juta", "Data 13 Desember pukul 07.00: sekitar 43% dari 3,6 juta kursi sudah terjual.", "SINDOnews, 13 Des 2026",
-     "https://daerah.sindonews.com/read/1782913/174/h-4-nataru-156-juta-tiket-kereta-api-ludes-jakarta-jogja-rute-paling-favorit-1797153128"],
+    ["Diskon 30 Persen Tiket KAI Masih Tersedia, 579 Ribu Tiket Telah Terjual untuk Nataru", " Hingga Rabu (9/12) pukul 10.00 WIB, PT Kereta Api Indonesia (Persero) (KAI) mencatat sebanyak 579.896 tiket diskon telah terjual atau mencapai 55,55 persen dari total kuota 1.043.896 tiket.", "ArtikelKAI, 09 Des 2026",
+     "https://www.kai.id/publikasi/artikel-berita/diskon-30-persen-tiket-kai-masih-tersedia-579-ribu-tiket-telah-terjual-untuk-nataru"],
     ["Diskon 30% kereta ekonomi komersial", "Berlaku untuk perjalanan 22 Desember 2026 sampai 4 Januari 2027.", "Beritasatu, 13 Des 2026",
      "https://beritasatu.com/dki-jakarta/3047985/tiket-kereta-api-nataru-daop-1-jakarta-masih-tersisa-415850-kursi"],
     ["Daop 6 Yogyakarta masih punya kursi Nataru", "Tersedia 245.091 tempat duduk, sebagian besar untuk kereta jarak jauh.", "ANTARA, 13 Des 2026",
@@ -603,6 +603,7 @@ if ($panelAwal === "beranda") { require "beranda.php"; exit; }
 var tombol = document.querySelectorAll(".nav button");
 var LOGIN = <?= json_encode($login) ?>;
 function buka(p) {
+  if (p === "kereta" || p === "tiket" || p === "promo") { location.href = p + ".php"; return; }
   if (p === "beranda") { location.href = "beranda.php"; return; }
   if (p === "akun" && LOGIN) { location.href = "akun.php"; return; }
   // Tamu yang membuka Akun diarahkan ke halaman login
