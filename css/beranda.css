@@ -1,0 +1,85 @@
+/* CSS khusus beranda.php (taruh di folder css/) */
+:root{--emas:#f9a826;--emas-tua:#e8920c;--gelap:#26292e;--tinta:#1d2230;--abu:#6b7280;--bg:#f6f7fa;--navy:#0a2260}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Montserrat,system-ui,Arial,sans-serif;background:var(--bg);color:var(--tinta)}
+a{text-decoration:none;color:inherit}
+:focus-visible{outline:3px solid var(--emas);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* ===== HERO + BAR ATAS ===== */
+.hero{position:relative;height:640px;color:#fff;overflow:hidden;background:var(--navy)}
+.slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .9s}
+.slide.on{opacity:1}
+.s1{background-image:url("../img/halaman_utama.png"),url("../img/kereta.jpg"),linear-gradient(135deg,#0a2260,#2450e0)}
+.s2{background-image:url("../img/hero2.jpg"),url("../img/kereta.jpg"),linear-gradient(135deg,#1e1b4b,#6d28d9)}
+.s3{background-image:url("../img/hero3.jpg"),url("../img/kereta.jpg"),linear-gradient(135deg,#7c2d12,#ea580c)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,40,.55),rgba(8,16,40,.35) 45%,rgba(8,16,40,.6))}
+.hero>*:not(.slide){position:relative;z-index:2}
+
+.atas{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0 16px;font-size:13px}
+.atas .info{display:flex;align-items:center;gap:12px;line-height:1.5}
+.atas .info i{font-style:normal;font-size:24px}
+.atas .info small{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.logo{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:"Playfair Display",serif;font-size:28px;letter-spacing:.04em}
+.logo img{width:54px;height:54px;object-fit:contain}
+.kanan{text-align:right;justify-content:flex-end}
+
+.nav{background:rgba(38,41,46,.92);border-radius:4px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 20px}
+.nav ul{display:flex;list-style:none;flex-wrap:wrap}
+.nav li a{display:block;padding:17px 18px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transition:color .2s}
+.nav li a:hover,.nav li a.aktif{color:var(--emas)}
+.nav .masuk{background:var(--emas);color:#1b1b1b;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:14px 20px;border-radius:3px}
+.nav .masuk:hover{background:var(--emas-tua)}
+
+.judul{position:absolute;left:0;right:0;top:50%;transform:translateY(-35%);text-align:center;padding:0 70px;z-index:2}
+.judul h1{font-family:"Playfair Display",serif;font-weight:500;font-size:clamp(34px,5.5vw,64px);line-height:1.15;text-shadow:0 3px 18px rgba(0,0,0,.45)}
+.tombol{display:inline-block;margin-top:28px;background:var(--emas);color:#1b1b1b;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:17px 36px;border-radius:3px;transition:background .2s,transform .2s}
+.tombol:hover{background:var(--emas-tua);transform:translateY(-2px)}
+
+.panah{position:absolute;top:50%;z-index:3;width:30px;height:38px;border:0;background:var(--emas);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.panah:hover{background:var(--emas-tua)}
+.kiri{left:0;border-radius:0 3px 3px 0}
+.kan{right:0;border-radius:3px 0 0 3px}
+
+/* ===== FORM CARI ===== */
+.cari{position:relative;z-index:5;margin:-52px auto 0;background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(15,27,61,.18);
+  display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:0;overflow:hidden}
+.cari label{display:block;padding:16px 22px;border-right:1px solid #eceef3}
+.cari span{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--abu);margin-bottom:6px}
+.cari select,.cari input{width:100%;border:0;outline:0;font:inherit;font-weight:600;font-size:15px;background:none;color:var(--tinta)}
+.cari button{border:0;background:var(--emas);color:#1b1b1b;font:inherit;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:0 40px;cursor:pointer;transition:background .2s}
+.cari button:hover{background:var(--emas-tua)}
+
+/* ===== KERETA POPULER ===== */
+.seksi{padding:70px 0 20px;text-align:center}
+.seksi h2{font-family:"Playfair Display",serif;font-weight:600;font-size:36px}
+.seksi p{color:var(--abu);margin-top:8px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:36px 0 70px;text-align:left}
+.kartu{position:relative;background:#fff;border-radius:4px;overflow:hidden;box-shadow:0 6px 22px rgba(15,27,61,.08);transition:transform .25s,box-shadow .25s}
+.kartu:hover{transform:translateY(-6px);box-shadow:0 16px 34px rgba(15,27,61,.16)}
+.foto{height:210px;background-size:cover;background-position:center}
+.f1{background-image:url("../img/k1.jpg"),url("../img/kereta.jpg"),linear-gradient(135deg,#3730a3,#6366f1)}
+.f2{background-image:url("../img/k2.jpg"),url("../img/kereta.jpg"),linear-gradient(135deg,#0f766e,#14b8a6)}
+.f3{background-image:url("../img/k3.jpg"),url("../img/kereta.jpg"),linear-gradient(135deg,#9a3412,#f97316)}
+.harga{position:absolute;top:0;right:0;background:var(--emas);color:#1b1b1b;font-weight:700;font-size:15px;padding:8px 16px;border-radius:0 0 0 4px}
+.badan{padding:20px 22px 22px}
+.badan h3{font-family:"Playfair Display",serif;font-size:22px;font-weight:600}
+.bintang{color:var(--emas);letter-spacing:3px;margin:6px 0 14px;font-size:15px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--abu)}
+.meta .btn{background:var(--emas);color:#1b1b1b;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:9px 14px;border-radius:3px;white-space:nowrap}
+.meta .btn:hover{background:var(--emas-tua)}
+
+footer{background:var(--gelap);color:#c9ccd3;text-align:center;padding:26px;font-size:13px}
+
+/* ===== RESPONSIF ===== */
+@media (max-width:900px){
+  .atas .info{display:none}
+  .atas{justify-content:center}
+  .hero{height:600px}
+  .nav{flex-wrap:wrap;padding:6px}
+  .nav li a{padding:12px 10px;font-size:11px;letter-spacing:.08em}
+  .cari{grid-template-columns:1fr 1fr;margin-inline:16px}
+  .cari button{grid-column:1/-1;padding:16px}
+  .grid{grid-template-columns:1fr}
+  .judul{padding:0 46px}
+}

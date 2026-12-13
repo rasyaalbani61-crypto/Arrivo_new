@@ -47,8 +47,8 @@ $salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 
 
   /* ============ KONTEN UTAMA ============ */
   .utama{margin-left:282px;padding-bottom:40px}
-  .hero{position:relative;overflow:hidden;color:#fff;padding:36px 44px 130px;
-    background:radial-gradient(900px 400px at 85% -20%,#4f6dff55,transparent 60%),linear-gradient(135deg,var(--navy),#1a3fc4 70%,#3b4fe0);
+  .hero{position:relative;overflow:hidden;color:#fff;padding:48px 44px 140px;;
+    background:linear-gradient(135deg,rgba(10,34,96,.88),rgba(26,63,196,.55) 60%,rgba(10,34,96,.30)),url("img/halaman_utama.png") center/cover no-repeat,url("img/kereta.jpg") center/cover no-repeat,linear-gradient(135deg,var(--navy),#1a3fc4 70%,#3b4fe0);
     border-radius:0 0 56px 56px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
   .rel{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;pointer-events:none}
   .rel path{fill:none;vector-effect:non-scaling-stroke}
@@ -157,10 +157,10 @@ $salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 
   <div class="merek"><img src="img/logo.png" alt="Logo Arrivo">Arrivo</div>
   <nav class="menu">
     <a class="aktif" href="beranda.php"><span>🏠</span>Beranda</a>
-    <a href="kereta.php"><span>🚆</span>Kereta</a>
-    <a href="tiket.php"><span>🎫</span>Tiket Saya</a>
-    <a href="promo.php"><span>🏷️</span>Promo</a>
-    <a href="akun.php"><span>👤</span>Akun</a>
+    <a href="#"><span>🚆</span>Kereta</a>
+    <a href="#"><span>🎫</span>Tiket Saya</a>
+    <a href="#"><span>🏷️</span>Promo</a>
+    <a href="#"><span>👤</span>Akun</a>
   </nav>
   <div class="bantuan">
     <b>Butuh bantuan?</b>
