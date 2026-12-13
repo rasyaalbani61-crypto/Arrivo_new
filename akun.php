@@ -1,5 +1,7 @@
 <?php
 session_start();
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
 
 // ===== Keluar: hapus sesi lalu kembali ke halaman login =====
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["keluar"])) {

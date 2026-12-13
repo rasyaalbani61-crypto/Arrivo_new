@@ -1,5 +1,6 @@
 <?php
-session_start();
+require __DIR__ . "/auth.php";
+wajib_tamu();
 require "koneksi.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -21,7 +22,7 @@ if ($user && password_verify($_POST["password"], $user["password"])) {
     session_regenerate_id(true);
     $_SESSION["user_id"]   = $user["id"];
     $_SESSION["user_nama"] = $user["nama"];
-    header("Location: index.php");
+    header("Location: " . tujuan_login());
     exit;
 }
 

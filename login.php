@@ -1,11 +1,10 @@
 <?php
-session_start();
+require __DIR__ . "/auth.php";
+wajib_tamu();
 
 // true = sandi disimpan apa adanya (hanya untuk belajar), false = di-hash (aman)
 $SANDI_POLOS = true;
 
-// Kalau sudah login, langsung ke beranda
-if (isset($_SESSION["user_id"])) { header("Location: index.php"); exit; }
 
 // Koneksi database (default WAMP: user root, password kosong)
 try {
@@ -34,7 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             session_regenerate_id(true);
             $_SESSION["user_id"]   = $user["id"];
             $_SESSION["user_nama"] = $user["nama"];
-            header("Location: index.php");
+            header("Location: " . tujuan_login());
             exit;
         }
         $pesan = "Email atau kata sandi salah.";

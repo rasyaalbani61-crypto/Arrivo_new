@@ -1,5 +1,6 @@
 <?php
-session_start();
+require __DIR__ . "/auth.php";
+wajib_tamu();
 
 // Hanya bisa dibuka kalau OTP sudah diverifikasi
 if (!isset($_SESSION["reset_verified"])) {

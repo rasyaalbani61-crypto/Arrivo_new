@@ -48,7 +48,8 @@ function kirim_email($user, $pass, $to, $toName, $subject, $html, &$err) {
     return true;
 }
 
-session_start();
+require __DIR__ . "/auth.php";
+wajib_tamu();
 try {
     $pdo = new PDO("mysql:host=localhost;dbname=arrivo;charset=utf8mb4", "root", "");
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

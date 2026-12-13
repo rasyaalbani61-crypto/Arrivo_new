@@ -1,5 +1,6 @@
 <?php
-session_start();
+require __DIR__ . "/auth.php";
+wajib_tamu();
 require "koneksi.php";
 
 // Hanya terima data dari form (POST)
