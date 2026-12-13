@@ -15,8 +15,8 @@ $TIER = [
 $ARTIKEL = [
     ["Diskon 30 Persen Tiket KAI Masih Tersedia, 579 Ribu Tiket Telah Terjual untuk Nataru", " Hingga Rabu (9/12) pukul 10.00 WIB, PT Kereta Api Indonesia (Persero) (KAI) mencatat sebanyak 579.896 tiket diskon telah terjual atau mencapai 55,55 persen dari total kuota 1.043.896 tiket.", "ArtikelKAI, 09 Des 2026",
      "https://www.kai.id/publikasi/artikel-berita/diskon-30-persen-tiket-kai-masih-tersedia-579-ribu-tiket-telah-terjual-untuk-nataru"],
-    ["Diskon 30% kereta ekonomi komersial", "Berlaku untuk perjalanan 22 Desember 2026 sampai 4 Januari 2027.", "Beritasatu, 13 Des 2026",
-     "https://beritasatu.com/dki-jakarta/3047985/tiket-kereta-api-nataru-daop-1-jakarta-masih-tersisa-415850-kursi"],
+    ["Diskon 30% Tiket Kereta Api Nataru Makin Diminati, 53% Kuota Telah Terjual", "Hingga Selasa, 8 Desember 2026, pukul 10.00 WIB, penjualan tiket stimulus mencapai 558.983 tiket atau 53,55% dari total kuota sebanyak 1.043.896 tiket.", "ArtikelKAI, 08 Des 2026",
+     "https://www.kai.id/publikasi/artikel-berita/diskon-30-tiket-kereta-api-nataru-makin-diminati-53-kuota-telah-terjual"],
     ["Daop 6 Yogyakarta masih punya kursi Nataru", "Tersedia 245.091 tempat duduk, sebagian besar untuk kereta jarak jauh.", "ANTARA, 13 Des 2026",
      "https://megapolitan.antaranews.com/berita/569311/245091-tiket-kereta-api-daop-6-yogyakarta-masih-tersedia-untuk-periode-libur-nataru"],
     ["KAI Sumut jual 32.726 tiket Nataru", "Angka per 8 Desember untuk berbagai tujuan di Sumatera Utara.", "VIVA Medan, 9 Des 2026",

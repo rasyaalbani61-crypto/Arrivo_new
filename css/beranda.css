@@ -94,3 +94,14 @@ transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
   .saldo strong{font-size:28px}
   .tiket-bawah{margin:0 20px}
 }
+
+/* Slider Artikel pilihan: jalan sendiri + bisa digeser */
+.slider{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:6px 0 14px;cursor:grab;-webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none}
+.slider::-webkit-scrollbar{display:none}
+.slider.drag{cursor:grabbing}
+.slider-track{display:flex;gap:24px;width:max-content}
+.slider-track .kartu{flex:0 0 min(560px,calc(100vw - 100px));display:block}
+.slider-track .kartu .gbr{display:block;width:100%;height:320px;object-fit:cover;border-radius:30px;margin-bottom:14px;box-shadow:0 14px 32px rgba(10,34,96,.16);-webkit-user-drag:none}
+.slider-track .kartu p{font-size:18px}
+.slider-track .kartu small{display:block;padding:2px 4px 0;color:var(--abu)}
+@media (max-width:860px){.slider-track .kartu .gbr{height:220px}}
