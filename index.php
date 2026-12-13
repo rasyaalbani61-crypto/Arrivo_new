@@ -175,6 +175,7 @@ if ($berikut) {
 }
 
 $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
+if ($panelAwal === "beranda") { require "beranda.php"; exit; }
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -602,6 +603,8 @@ $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
 var tombol = document.querySelectorAll(".nav button");
 var LOGIN = <?= json_encode($login) ?>;
 function buka(p) {
+  if (p === "beranda") { location.href = "index.php"; return; }
+  if (p === "akun" && LOGIN) { location.href = "akun.php"; return; }
   // Tamu yang membuka Akun diarahkan ke halaman login
   if (p === "akun" && !LOGIN) { location.href = "login.php"; return; }
   document.querySelectorAll("section").forEach(function (s) { s.classList.toggle("hide", s.id !== "p-" + p); });

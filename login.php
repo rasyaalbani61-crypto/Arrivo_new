@@ -2,7 +2,7 @@
 session_start();
 
 // true = sandi disimpan apa adanya (hanya untuk belajar), false = di-hash (aman)
-$SANDI_POLOS = true;
+$SANDI_POLOS = false;
 
 // Kalau sudah login, langsung ke beranda
 if (isset($_SESSION["user_id"])) { header("Location: index.php"); exit; }
@@ -30,7 +30,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $q->execute([$email]);
         $user = $q->fetch(PDO::FETCH_ASSOC);
 
-        if ($user && ($password === $user["password"] || password_verify($password, $user["password"]))) {
+        if ($user && (password_verify($password, $user["password"]) || (!password_get_info($user["password"])["algo"] && hash_equals($user["password"], $password)))) {
+            // Sandi lama yang masih polos langsung di-hash saat berhasil masuk
+            if ($password === $user["password"]) {
+                $pdo->prepare("UPDATE users SET password = ? WHERE id = ?")->execute([password_hash($password, PASSWORD_DEFAULT), $user["id"]]);
+            }
             session_regenerate_id(true);
             $_SESSION["user_id"]   = $user["id"];
             $_SESSION["user_nama"] = $user["nama"];
@@ -93,6 +97,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
   <?php if (isset($_GET["reset"]) && $_GET["reset"] === "sukses"): ?>
     <div class="pesan sukses">Kata sandi berhasil diubah. Silakan masuk.</div>
+  <?php endif; ?>
+
+  <?php if (isset($_GET["perlu"]) && !$pesan): ?>
+    <div class="pesan error">Masuk atau daftar dulu untuk memesan tiket.</div>
   <?php endif; ?>
 
   <!-- FORM MASUK -->

@@ -1,8 +1,6 @@
 <?php
-session_start();
-$nama  = $_SESSION["nama"] ?? "Pengguna";
-$jam   = (int)date("H");
-$salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 ? "Selamat sore" : "Selamat malam"));
+// Tampilan beranda, dipanggil oleh index.php
+if (!isset($h)) { header("Location: index.php"); exit; }
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -171,11 +169,11 @@ $salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 
 <aside class="side" id="menu-samping" aria-label="Menu utama">
   <div class="merek"><img src="img/logo.png" alt="Logo Arrivo">Arrivo</div>
   <nav class="menu">
-    <a class="aktif" style="--n:1" href="beranda.php"><span>🏠</span>Beranda</a>
-    <a style="--n:2" href="#"><span>🚆</span>Kereta</a>
-    <a style="--n:3" href="#"><span>🎫</span>Tiket Saya</a>
-    <a style="--n:4" href="#"><span>🏷️</span>Promo</a>
-    <a style="--n:5" href="akun.php"><span>👤</span>Akun</a>
+    <a class="aktif" style="--n:1" href="index.php"><span>🏠</span>Beranda</a>
+    <a style="--n:2" href="index.php?panel=kereta"><span>🚆</span>Kereta</a>
+    <a style="--n:3" href="index.php?panel=tiket"><span>🎫</span>Tiket Saya</a>
+    <a style="--n:4" href="index.php?panel=promo"><span>🏷️</span>Promo</a>
+    <a style="--n:5" href="<?= $login ? "akun.php" : "login.php" ?>"><span>👤</span>Akun</a>
   </nav>
   <div class="bantuan">
     <b>Butuh bantuan?</b>
@@ -189,12 +187,9 @@ $salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 
   <header class="hero">
     <div class="sapa">
       <small><?= $salam ?></small>
-      <h1><?= htmlspecialchars($nama) ?></h1>
+      <h1><?= $login ? $h($nama) : "Selamat datang di Arrivo" ?></h1>
     </div>
-    <div class="aksi">
-      <a class="bulat" href="#" aria-label="Keranjang">🛒</a>
-      <a class="bulat" href="#" aria-label="Pesan">✉️</a>
-    </div>
+    <?php if (!$login): ?><div class="aksi"><a class="bulat" style="width:auto;padding:0 20px;font-size:15px;font-weight:700" href="login.php">Masuk</a></div><?php endif; ?>
     <!-- rel kereta dekoratif -->
     <svg class="rel" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 120 C 250 40, 500 150, 1000 50" stroke="rgba(255,255,255,.22)" stroke-width="10"/>
@@ -211,18 +206,18 @@ $salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 
           <div class="tiga">
             <a href="#"><i>📷</i>Scan</a>
             <a href="#"><i>➕</i>Top Up</a>
-            <a href="#"><i>🕘</i>Riwayat</a>
+            <a href="index.php?panel=riwayat"><i>🕘</i>Riwayat</a>
           </div>
         </div>
         <div class="tiket-bawah">
           <span>🪙 <b>0</b> Poin</span>
-          <a class="level" href="#">🌱 Beginner &rsaquo;</a>
+          <a class="level" href="<?= $login ? "index.php?panel=riwayat" : "login.php" ?>"><?= $login ? $tier["ikon"] . " " . $h($tier["nama"]) : "Masuk / Daftar" ?> &rsaquo;</a>
         </div>
       </div>
     </div>
 
     <div class="layanan">
-      <a href="#"><i class="c1">🚆</i>Antar Kota</a>
+      <a href="index.php?panel=kereta"><i class="c1">🚆</i>Antar Kota</a>
       <a href="#"><i class="c2">🚊</i>Lokal</a>
       <a href="#"><i class="c3">🚇</i>Komuter</a>
       <a href="#"><i class="c4">🚈</i>LRT</a>
@@ -246,16 +241,17 @@ $salam = $jam < 11 ? "Selamat pagi" : ($jam < 15 ? "Selamat siang" : ($jam < 19 
       </section>
     </div>
 
-    <div class="seksi"><h2>Promo terbaru</h2><a href="#">Lihat semua</a></div>
+    <div class="seksi"><h2>Promo terbaru</h2><a href="index.php?panel=promo">Lihat semua</a></div>
     <div class="geser">
-      <a class="kartu" href="#"><div class="gbr g1"></div><p>THE NUSANTARA EXPLORER</p></a>
-      <a class="kartu" href="#"><div class="gbr g2"></div><p>THE NIGHT TRAIN, DISKON 20%</p></a>
+      <a class="kartu" href="index.php?panel=promo"><div class="gbr g1"></div><p>THE NUSANTARA EXPLORER</p></a>
+      <a class="kartu" href="index.php?panel=promo"><div class="gbr g2"></div><p>THE NIGHT TRAIN, DISKON 20%</p></a>
     </div>
 
-    <div class="seksi"><h2>Artikel pilihan</h2><a href="#">Lihat semua</a></div>
+    <div class="seksi"><h2>Artikel pilihan</h2><a href="index.php?panel=artikel">Lihat semua</a></div>
     <div class="geser">
-      <a class="kartu" href="#"><div class="gbr g3"></div><p>Persiapan Armada Menjelang Libur Akhir Tahun</p></a>
-      <a class="kartu" href="#"><div class="gbr g4"></div><p>Angkutan Barang Kereta Api Terus Meningkat</p></a>
+      <?php foreach ($ARTIKEL as $i => $a): $foto = "img/artikel" . ($i + 1) . ".jpg"; if (!is_file(__DIR__ . "/" . $foto)) $foto = "img/kereta.jpg"; ?>
+        <a class="kartu" href="<?= $h($a[3]) ?>" target="_blank" rel="noopener"><img class="gbr" style="display:block;width:100%;object-fit:cover" src="<?= $foto ?>" alt=""><p><?= $h($a[0]) ?></p><small><?= $h($a[2]) ?></small></a>
+      <?php endforeach; ?>
     </div>
 
   </div>
