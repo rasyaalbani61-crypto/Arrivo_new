@@ -18,6 +18,7 @@ $data = [
     "total" => "Rp" . number_format((int)$row["total"], 0, ",", "."),
     "metode" => strtoupper(str_replace("_", " ", $row["metode"] ?? "-")),
     "penumpang" => $penumpang,
+    "status" => $row["status_perjalanan"] ?? "belum_naik",
 ];
 
 $flash = $_SESSION["flash"] ?? null;
@@ -37,10 +38,11 @@ include __DIR__ . "/layout_atas.php";
     </div>
   </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 var T = <?= json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 var c = document.getElementById("tiket"), g = c.getContext("2d");
-var L = 1000, P = 660 + T.penumpang.length * 44;
+var L = 1000, Y0 = 650 + T.penumpang.length * 44, P = Y0 + 470;
 c.width = L; c.height = P;
 function tulis(teks, x, y, ukuran, warna, tebal, rata, maks) {
   g.font = (tebal || 500) + " " + ukuran + "px Figtree, Arial, sans-serif";
@@ -75,6 +77,24 @@ function gambar() {
 
   tulis("Penumpang", 50, 605, 22, abu);
   T.penumpang.forEach(function (n, i) { tulis((i + 1) + ". " + n, 50, 648 + i * 44, 28, navy, 800, "left", 900); });
+
+  // QR untuk discan petugas (isinya kode pemesanan)
+  g.strokeStyle = "#d5dbe8"; g.lineWidth = 3; g.setLineDash([12, 10]);
+  g.beginPath(); g.moveTo(50, Y0); g.lineTo(L - 50, Y0); g.stroke(); g.setLineDash([]);
+  var S = 280, x0 = (L - S) / 2, y1 = Y0 + 40;
+  if (window.qrcode) {
+    var q = qrcode(0, "M"); q.addData(T.kode); q.make();
+    var n = q.getModuleCount(), m = S / n;
+    g.fillStyle = navy;
+    for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(x0 + k * m, y1 + r * m, Math.ceil(m), Math.ceil(m));
+  }
+  tulis(T.kode, L / 2, y1 + S + 50, 34, navy, 800, "center");
+  var info = {
+    belum_naik: ["Tunjukkan QR ini ke petugas saat naik kereta", abu],
+    dalam_perjalanan: ["TERVERIFIKASI · SEDANG DALAM PERJALANAN", "#ea580c"],
+    selesai: ["PERJALANAN SELESAI", "#16a34a"]
+  }[T.status] || ["", abu];
+  tulis(info[0], L / 2, y1 + S + 100, 24, info[1], 800, "center", 900);
 }
 gambar();
 if (document.fonts) document.fonts.load("800 30px Figtree").then(gambar, gambar);

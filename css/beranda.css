@@ -20,7 +20,7 @@
 .level{background:#e6f6ff;color:#0369a1;font-weight:700;padding:9px 18px;border-radius:999px}
 
 /* Layanan */
-.layanan{display:grid;grid-template-columns:repeat(9,minmax(84px,1fr));gap:10px;margin-top:34px;overflow-x:auto;scrollbar-width:none;text-align:center;font-size:14px;font-weight:600}
+.layanan{display:grid;grid-template-columns:repeat(5,minmax(84px,1fr));gap:10px;margin-top:34px;overflow-x:auto;scrollbar-width:none;text-align:center;font-size:14px;font-weight:600}
 .layanan a{display:block;padding:10px 2px;border-radius:22px;transition:background .25s,transform .25s}
 .layanan a:hover{background:rgba(255,255,255,.8);transform:translateY(-2px)}
 .layanan i{position:relative;display:flex;width:64px;height:64px;margin:0 auto 8px;border-radius:22px;
@@ -86,7 +86,7 @@ transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
 
 
 @media (max-width:980px){
-  .layanan{grid-template-columns:repeat(9,92px)}
+  .layanan{grid-template-columns:repeat(5,92px)}
   .baris{grid-template-columns:1fr}
 }
 @media (max-width:860px){
@@ -277,4 +277,187 @@ body.buka .topbar{padding-left:calc(var(--lebar) + 110px)}
 }
 @media (max-width:860px){
   .sh-teks h1{font-size:clamp(30px,9vw,44px)}
+}
+
+/* ======================================================================
+   TEMA BARU BERANDA (lebih hidup, tidak polos putih)
+   Semua gaya baru ada di blok ini. Hapus blok ini = tampilan kembali seperti semula.
+   ====================================================================== */
+
+/* --- Latar halaman: foto kereta + lapisan hitam gradasi (ganti foto: img/bg_kereta.jpg) --- */
+body{
+  color:#fff;
+  background:
+    radial-gradient(800px 500px at 100% 40vh, rgba(255,122,26,.20), transparent 65%),
+    radial-gradient(800px 500px at 0% 90vh, rgba(124,58,237,.22), transparent 65%),
+    linear-gradient(180deg,rgba(4,8,22,.80) 0%,rgba(4,8,22,.88) 100%),
+    #060b1a url("../img/bg_kereta.jpg") center/cover no-repeat;
+  background-attachment:scroll,scroll,fixed,fixed;
+}
+.utama{color:#fff}
+
+/* --- Kartu ArrivoPay: biru tua gradasi, bergaya kartu premium --- */
+.tiket-bungkus{filter:drop-shadow(0 24px 34px rgba(36,40,160,.38))}
+.tiket{position:relative;color:#fff;
+  background:
+    radial-gradient(420px 260px at 92% -10%, rgba(255,122,26,.55), transparent 65%),
+    radial-gradient(380px 260px at 0% 110%, rgba(236,72,153,.40), transparent 65%),
+    linear-gradient(120deg,#0a2260 0%,#2450e0 58%,#7c3aed 100%)}
+.tiket::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 22px)}
+.tiket>*{position:relative;z-index:1}
+.saldo small{color:#ffc999;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.saldo strong{text-shadow:0 4px 18px rgba(0,0,0,.25)}
+.tiga a{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tiga a:hover{background:rgba(255,255,255,.26)}
+.tiket-bawah{border-top-color:rgba(255,255,255,.4);color:rgba(255,255,255,.88)}
+.tiket-bawah b{color:#fff}
+.level{background:linear-gradient(120deg,#ffb347,#ffcc33);color:#5a2d00;box-shadow:0 8px 18px -6px rgba(255,170,40,.8)}
+
+/* --- Ikon layanan: masing-masing di kartu kaca --- */
+.layanan{padding:6px 4px 14px}
+.layanan a{color:#fff;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 10px 24px -10px rgba(0,0,0,.6);padding:14px 4px 12px;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.layanan a:hover{background:rgba(255,255,255,.2);transform:translateY(-5px);box-shadow:0 18px 30px -10px rgba(0,0,0,.7)}
+
+/* --- Banner Live Tracking: cahaya + rel kereta --- */
+.live{box-shadow:0 22px 40px -16px rgba(80,40,200,.55);
+  background:
+    radial-gradient(300px 220px at 85% 0%, rgba(255,122,26,.45), transparent 70%),
+    radial-gradient(320px 240px at 0% 100%, rgba(56,225,255,.30), transparent 70%),
+    linear-gradient(120deg,#1e3fd0,#6d3df0 65%,#c43fb5)}
+.live>:not(.jalur){position:relative;z-index:1}
+.live::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;
+  border-top:3px solid rgba(255,255,255,.28);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 7px,transparent 7px 30px)}
+.live::before{content:"";position:absolute;right:-70px;bottom:-90px;width:300px;height:300px;border-radius:50%;
+  border:34px solid rgba(255,255,255,.08);pointer-events:none}
+.live .btn{box-shadow:0 10px 22px -8px rgba(0,0,0,.45);margin-bottom:18px}
+
+/* --- Banner 81th --- */
+.iklan{position:relative;overflow:hidden;box-shadow:0 22px 40px -16px rgba(232,120,10,.6);
+  background:
+    radial-gradient(260px 200px at 100% 0%, rgba(255,255,255,.55), transparent 70%),
+    linear-gradient(135deg,#ffe27a,#ffa63d 70%,#ff7a1a)}
+.iklan::before{content:"";position:absolute;left:-60px;bottom:-80px;width:240px;height:240px;border-radius:50%;
+  border:30px solid rgba(255,255,255,.28);pointer-events:none}
+.iklan>*{position:relative}
+.iklan b{font-size:70px;color:#0a2260;text-shadow:0 6px 0 rgba(255,255,255,.45)}
+.iklan span{color:#7c2d00}
+
+/* --- Judul seksi: garis oranye + tombol navy --- */
+.seksi h2{display:flex;align-items:center;gap:12px}
+.seksi h2::before{content:"";width:7px;height:28px;border-radius:8px;background:linear-gradient(180deg,#ff7a1a,#ffc837)}
+.seksi h2{color:#fff}
+.seksi a{background:linear-gradient(120deg,#ff7a1a,#ffb347);color:#fff;box-shadow:0 8px 18px -8px rgba(255,122,26,.7)}
+.seksi a:hover{filter:brightness(1.1)}
+
+/* --- Kartu promo & artikel: kartu putih berbayang, naik saat disorot --- */
+.slider-track .kartu{background:#fff;border-radius:36px;padding:10px 10px 18px;
+  box-shadow:0 18px 38px -14px rgba(10,34,96,.35);transition:transform .3s,box-shadow .3s}
+.slider-track .kartu:hover{transform:translateY(-6px);box-shadow:0 26px 46px -14px rgba(36,80,224,.5)}
+.slider-track .kartu .gbr{box-shadow:none;margin-bottom:12px}
+.slider-track .kartu:hover .gbr{transform:none}
+.slider-track .kartu{color:var(--tinta)}
+.slider-track .kartu p{padding:0 10px}
+.slider-track .kartu small{padding:4px 10px 0;color:var(--abu)}
+
+/* beri ruang agar bayangan kartu di slider tidak terpotong */
+.slider{padding:10px 0 40px;margin-bottom:-20px}
+
+/* --- Judul besar ARRIVO (pemisah antara ikon layanan dan Live Tracking) --- */
+.judul-besar{position:relative;margin:70px 0 60px;text-align:center}
+.jb-kicker{display:inline-flex;align-items:center;gap:14px;font-size:14px;font-weight:800;letter-spacing:.38em;text-transform:uppercase;color:#ff9a4d}
+.jb-kicker::before,.jb-kicker::after{content:"";width:48px;height:2px;background:linear-gradient(90deg,transparent,#ff7a1a)}
+.jb-kicker::after{transform:scaleX(-1)}
+.judul-besar h2{font-family:Oswald,"Barlow Condensed",Impact,sans-serif;font-weight:700;text-transform:uppercase;
+  font-size:clamp(72px,17vw,230px);line-height:.95;letter-spacing:.02em;margin:10px 0 6px;
+  background:linear-gradient(95deg,#ffffff 0%,#ffe3b8 38%,#ff9a4d 66%,#ff4d6d 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 10px 40px rgba(255,122,26,.35))}
+.judul-besar p{max-width:620px;margin:0 auto;font-size:17px;line-height:1.7;color:rgba(255,255,255,.82)}
+.jb-chips{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.jb-chips span{padding:9px 20px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.jb-chips span:first-child{background:linear-gradient(120deg,#ff7a1a,#ff9a4d);border-color:transparent}
+.baris{margin-top:0}
+
+@media (max-width:860px){
+  .iklan b{font-size:54px}
+  .judul-besar{margin:48px 0 40px}
+  .jb-kicker{letter-spacing:.22em;font-size:12px}
+}
+
+/* ======================================================================
+   FOTO KERETA DI BAWAH HERO (tidak menempel, ikut scroll)
+   Urutan: hero -> sambungan BIRU NAVY -> foto kereta -> BIRU blur yang makin
+   pekat ke bawah -> biru solid. Hapus blok ini = kembali ke versi lama.
+   ====================================================================== */
+body{
+  background:
+    radial-gradient(800px 500px at 100% 1300px, rgba(255,122,26,.16), transparent 65%),
+    radial-gradient(800px 500px at 0% 1700px, rgba(124,58,237,.22), transparent 65%),
+    #081a66;
+  background-attachment:scroll;
+}
+.sh{z-index:1}
+.isi{position:relative;z-index:0;display:flow-root}
+
+/* ---- sambungan hero -> halaman: bawah hero memudar jadi BIRU NAVY, tanpa sekat ---- */
+.sh{border-radius:0}
+.sh::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:300px;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,21,71,0) 0,rgba(6,21,71,.15) 22%,rgba(6,21,71,.45) 48%,rgba(6,21,71,.78) 74%,rgba(6,21,71,.96) 90%,#061547 100%)}
+
+/* ---- foto bg_kereta: ukuran utuh (tidak di-zoom), mulai di bawah tulisan ARRIVO ---- */
+/* --mulai = jarak foto dari atas area konten (naikkan angkanya kalau mau foto lebih ke bawah) */
+.isi{--mulai:740px;--fade:560px}
+.isi::before,.isi::after{content:"";position:absolute;left:50%;width:100vw;transform:translateX(-50%);
+  top:-2px;height:calc(var(--mulai) + 65vw);z-index:-1;pointer-events:none}
+
+/* 1) biru navy penuh di atas -> foto muncul pelan -> bawah foto memudar ke biru pekat */
+.isi::before{
+  background:
+    radial-gradient(900px 420px at 50% 330px,rgba(37,99,235,.38),rgba(37,99,235,0) 70%),
+    radial-gradient(520px 320px at 50% 360px,rgba(255,122,26,.10),rgba(255,122,26,0) 70%),
+    linear-gradient(180deg,#061547 0,rgba(6,21,71,1) calc(var(--mulai) + 60px),rgba(6,21,71,0.97) calc(var(--mulai) + 130px),rgba(6,21,71,0.9) calc(var(--mulai) + 210px),rgba(6,21,71,0.78) calc(var(--mulai) + 290px),rgba(6,21,71,0.62) calc(var(--mulai) + 370px),rgba(6,21,71,0.45) calc(var(--mulai) + 450px),rgba(6,21,71,0.28) calc(var(--mulai) + 530px),rgba(6,21,71,0.13) calc(var(--mulai) + 610px),rgba(6,21,71,0.04) calc(var(--mulai) + 690px),rgba(6,21,71,0) calc(var(--mulai) + 770px)),
+    linear-gradient(180deg,rgba(8,26,102,0) calc(100% - var(--fade)),rgba(10,32,130,.55) calc(100% - 360px),rgba(8,26,102,.92) calc(100% - 150px),#081a66 100%),
+    url("../img/bg_kereta.jpg") center var(--mulai)/100% auto no-repeat,
+    #061547;
+}
+/* 2) blur biru: hanya di ujung bawah foto, makin ke bawah makin kabur */
+.isi::after{
+  background:linear-gradient(180deg,rgba(8,26,102,0) 0,rgba(8,26,102,.5) 100%);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent calc(100% - var(--fade)),#000 calc(100% - 60px));
+          mask-image:linear-gradient(180deg,transparent 0,transparent calc(100% - var(--fade)),#000 calc(100% - 60px));
+}
+@media (max-width:860px){
+  .isi{--mulai:620px;--fade:300px}
+  .sh::after{height:200px}
+}
+
+/* ======================================================================
+   KARTU PROMO & ARTIKEL: kaca transparan (foto kereta di belakang tetap kelihatan)
+   Mau lebih bening: turunkan .10 / .22. Mau lebih pekat: naikkan.
+   ====================================================================== */
+.slider-track .kartu{
+  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.28);
+  -webkit-backdrop-filter:blur(7px) saturate(1.15);backdrop-filter:blur(7px) saturate(1.15);
+  box-shadow:0 18px 38px -14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35);
+  color:#fff;
+}
+.slider-track .kartu:hover{
+  background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.08));
+  border-color:rgba(255,154,77,.7);
+  box-shadow:0 26px 46px -14px rgba(0,0,0,.65),0 0 0 1px rgba(255,154,77,.35),0 0 32px -6px rgba(255,122,26,.45),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.slider-track .kartu p{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.slider-track .kartu small{color:rgba(255,255,255,.78);text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.slider-track .kartu .gbr{box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
+/* menu layanan tinggal 5 ikon: ukuran kartu dijaga, posisi di tengah (desktop) */
+@media (min-width:861px){
+  .layanan{grid-template-columns:repeat(5,minmax(84px,187px));justify-content:center;gap:16px}
 }

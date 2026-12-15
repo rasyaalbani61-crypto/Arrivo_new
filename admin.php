@@ -123,7 +123,7 @@ include __DIR__ . "/layout_atas.php";
         <div class="tiket-atas">
           <a class="saldo" href="topup.php" style="color:inherit"><small>ArrivoPay</small><strong><?= $h(fmt_rp($saldo)) ?> &rsaquo;</strong></a>
           <div class="tiga">
-            <a href="#"><i>📷</i>Scan</a>
+            <a href="admin_scan.php"><i>📷</i>Scan</a>
             <a href="<?= $login ? "topup.php" : "login.php?perlu=1" ?>"><i>➕</i>Top Up</a>
             <a href="index.php?panel=riwayat"><i>🕘</i>Riwayat</a>
           </div>
@@ -140,10 +140,6 @@ include __DIR__ . "/layout_atas.php";
       <a href="#"><i class="c2"><img src="img/lokal.jpg" alt=""></i>Lokal</a>
       <a href="#"><i class="c3"><img src="img/komuter.jpg" alt=""></i>Komuter</a>
       <a href="#"><i class="c4"><img src="img/lrt.jpg" alt=""></i>LRT</a>
-      <a href="#"><i class="c5"><img src="img/bandara.jpg" alt=""></i>Bandara</a>
-      <a href="#"><i class="c6"><img src="img/hotel.jpg" alt=""></i>Hotel</a>
-      <a href="#"><i class="c7"><img src="img/taksi.jpg" alt=""></i>Taksi</a>
-      <a href="#"><i class="c8"><img src="img/kartu.jpg" alt=""></i>Kartu Multi Trip</a>
       <a href="#"><i class="c9"><img src="img/lainnya.jpg" alt=""></i>Lebih Banyak</a>
     </div>
 

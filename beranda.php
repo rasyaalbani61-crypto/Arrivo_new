@@ -127,12 +127,15 @@ include __DIR__ . "/layout_atas.php";
       <a href="#"><i class="c2"><img src="img/lokal.jpg" alt=""></i>Lokal</a>
       <a href="#"><i class="c3"><img src="img/komuter.jpg" alt=""></i>Komuter</a>
       <a href="#"><i class="c4"><img src="img/lrt.jpg" alt=""></i>LRT</a>
-      <a href="#"><i class="c5"><img src="img/bandara.jpg" alt=""></i>Bandara</a>
-      <a href="#"><i class="c6"><img src="img/hotel.jpg" alt=""></i>Hotel</a>
-      <a href="#"><i class="c7"><img src="img/taksi.jpg" alt=""></i>Taksi</a>
-      <a href="#"><i class="c8"><img src="img/kartu.jpg" alt=""></i>Kartu Multi Trip</a>
       <a href="#"><i class="c9"><img src="img/lainnya.jpg" alt=""></i>Lebih Banyak</a>
     </div>
+
+    <section class="judul-besar" aria-label="Arrivo">
+      <div class="jb-kicker">Perjalanan 2026</div>
+      <h2>Arrivo</h2>
+      <p>Pesan tiket kereta, pantau perjalanan, dan hemat dengan promo, semuanya dalam satu aplikasi.</p>
+      <div class="jb-chips"><span>Tiket Kereta</span><span>Live Tracking</span><span>Promo Hemat</span></div>
+    </section>
 
     <div class="baris">
       <section class="live">
@@ -151,7 +154,7 @@ include __DIR__ . "/layout_atas.php";
         <div class="slider" id="sliderPromo">
       <div class="slider-track">
       <?php foreach ($PROMO as $slug => $p): if (promo_status($p) === "berakhir") continue; ?>
-        <a class="kartu" href="promo.php?id=<?= urlencode($slug) ?>"><img class="gbr" src="<?= $h($p["gambar"]) ?>" alt="" draggable="false"><p><?= $h($p["judul"]) ?></p><small><?= $h($p["hadiah"]) ?> &middot; s.d. <?= $h(tgl_indo($p["sampai"])) ?></small></a>
+        <a class="kartu" href="promo.php?id=<?= urlencode($slug) ?>"><img class="gbr" src="<?= $h($p["gambar"]) ?>" alt="" draggable="false" onerror="this.onerror=null;this.src='img/kereta.jpg'"><p><?= $h($p["judul"]) ?></p><small><?= $h($p["hadiah"]) ?> &middot; s.d. <?= $h(tgl_indo($p["sampai"])) ?></small></a>
       <?php endforeach; ?>
       </div>
     </div>

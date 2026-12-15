@@ -5,6 +5,13 @@
 //   syarat   : syarat khusus promo; ketentuan umum ($SYARAT_UMUM) otomatis ditambahkan di bawahnya
 //   target   : (opsional) jumlah pembelian tiket yang dibutuhkan; kalau ada, tampil bar progres setelah diklaim
 //   mulai / sampai : format Y-m-d. Promo yang sudah lewat "sampai" tidak bisa diklaim lagi.
+// ===== FOTO PROMO: taruh file berikut di folder img/ (nama harus persis sama) =====
+//   promo-cashback-3x.jpg        promo-cashback-5x.jpg      promo-cashback-10x.jpg
+//   promo-nataru.jpg             promo-night-train.jpg      promo-akhir-tahun.jpg
+//   promo-arrivopay.jpg          promo-nusantara-explorer.jpg
+//   promo-pengguna-baru.jpg      promo-weekday.jpg
+// Kalau mau pakai nama/format lain (mis. .png), ubah nilai "gambar" di promo bersangkutan.
+// Rasio gambar disarankan 15:8 (mis. 1500x800 px). Foto belum ada = otomatis tampil img/kereta.jpg.
 $PROMO = [
     "cashback-dana-3x" => [
         "judul" => "Beli 3x Tiket, Cashback Rp25.000 ke DANA",

@@ -111,7 +111,7 @@ include __DIR__ . "/layout_atas.php";
       <a class="balik" href="promo.php">&larr; Semua promo</a>
 
       <article class="detail kotak">
-        <img class="detail-gbr" src="<?= $h($detail["gambar"]) ?>" alt="<?= $h($detail["judul"]) ?>">
+        <img class="detail-gbr" src="<?= $h($detail["gambar"]) ?>" alt="<?= $h($detail["judul"]) ?>" onerror="this.onerror=null;this.src='img/kereta.jpg'">
         <div class="detail-isi">
           <div class="lencana-baris">
             <span class="lencana <?= $h($detail["kategori"]) ?>"><?= $h($detail["label"]) ?></span>
@@ -170,7 +170,7 @@ include __DIR__ . "/layout_atas.php";
       <div class="kisi kecil">
         <?php $n = 0; foreach ($PROMO as $k => $p): if ($k === $id) continue; if (++$n > 3) break; ?>
           <a class="kartu" href="promo.php?id=<?= urlencode($k) ?>">
-            <img class="gbr" src="<?= $h($p["gambar"]) ?>" alt="">
+            <img class="gbr" src="<?= $h($p["gambar"]) ?>" alt="" onerror="this.onerror=null;this.src='img/kereta.jpg'">
             <p><?= $h($p["judul"]) ?></p>
           </a>
         <?php endforeach; ?>
@@ -193,7 +193,7 @@ include __DIR__ . "/layout_atas.php";
         <?php foreach ($PROMO as $k => $p): $st = promo_status($p); ?>
           <a class="kartu<?= $st === "berakhir" ? " berakhir" : "" ?>" data-kat="<?= $h($p["kategori"]) ?>" href="promo.php?id=<?= urlencode($k) ?>">
             <div class="gbr-wrap">
-              <img class="gbr" src="<?= $h($p["gambar"]) ?>" alt="" loading="lazy">
+              <img class="gbr" src="<?= $h($p["gambar"]) ?>" alt="" loading="lazy" onerror="this.onerror=null;this.src='img/kereta.jpg'">
               <?php if (isset($klaim[$k])): ?><span class="stempel">&#10003; Diklaim</span><?php endif; ?>
             </div>
             <p><?= $h($p["judul"]) ?></p>
