@@ -76,17 +76,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && ($_POST["aksi"] ?? "") === "pesan")
         $kode  = "ARV" . strtoupper(substr(bin2hex(random_bytes(4)), 0, 5));
         try {
             $pdo->prepare("INSERT INTO pemesanan (user_id, kode, asal, tujuan, kelas, jumlah_penumpang, tanggal_berangkat, total, status, nama_pemesan, no_hp, email, penumpang)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'berhasil', ?, ?, ?, ?)")
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'menunggu', ?, ?, ?, ?)")
                 ->execute([$_SESSION["user_id"], $kode, $asal, $tujuan, $kelas, $jml, $tgl, $total, $pNama, $pHp, $pEmail,
                            json_encode($daftar, JSON_UNESCAPED_UNICODE)]);
         } catch (PDOException $e) {
-            $err = "Pemesanan gagal disimpan. Pastikan tabel pemesanan sudah diperbarui (jalankan pemesanan_update.sql).";
+            $err = "Pemesanan gagal disimpan. Pastikan tabel pemesanan sudah diperbarui (jalankan pembayaran_update.sql).";
         }
     }
 
     if ($err === "") {
-        $_SESSION["flash"] = ["sukses", "Pemesanan berhasil! Kode pemesanan: $kode"];
-        header("Location: tiket.php"); exit;
+        header("Location: bayar.php?kode=" . urlencode($kode) . "&auto=1"); exit;   // lanjut ke pembayaran
     }
     $flash = ["error", $err];
 } elseif ($login && isset($_SESSION["draft"])) {
@@ -145,8 +144,8 @@ include __DIR__ . "/layout_atas.php";
           <div id="boxP"></div>
         </div>
 
-        <div class="kotak isi-penuh total"><span>Estimasi total</span><b id="tot">Rp0</b></div>
-        <button class="tombol penuh">Pesan Tiket</button>
+        <div class="kotak isi-penuh total"><span>Total</span><b id="tot">Rp0</b></div>
+        <button class="tombol penuh">Lanjut ke Pembayaran</button>
       </form>
     </div>
   </div>

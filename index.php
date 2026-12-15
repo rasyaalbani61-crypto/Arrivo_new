@@ -40,6 +40,7 @@ function hitung_tarif($STASIUN, $KELAS, $asal, $tujuan, $kelas, $jml) {
 // ==========================================================
 
 require "koneksi.php";
+require_once __DIR__ . "/dompet.php";
 
 $login = isset($_SESSION["user_id"]);
 $u = ["nama" => "", "email" => "", "no_hp" => ""];
@@ -52,6 +53,7 @@ if ($login) {
 }
 
 $nama  = $u["nama"];
+list($saldo, $poin) = $login ? dompet_ambil($pdo, (int)$_SESSION["user_id"]) : [0, 0];   // saldo ArrivoPay + poin
 $jam   = (int)date("H");
 $salam = $jam < 11 ? "Selamat Pagi" : ($jam < 15 ? "Selamat Siang" : ($jam < 19 ? "Selamat Sore" : "Selamat Malam"));
 // ---------- Proses form: pesan tiket & batalkan tiket ----------
@@ -113,25 +115,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $kode  = "ARV" . strtoupper(substr(bin2hex(random_bytes(4)), 0, 5));
             try {
                 $pdo->prepare("INSERT INTO pemesanan (user_id, kode, asal, tujuan, kelas, jumlah_penumpang, tanggal_berangkat, total, status, nama_pemesan, no_hp, email, penumpang)
-                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'berhasil', ?, ?, ?, ?)")
+                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'menunggu', ?, ?, ?, ?)")
                     ->execute([$_SESSION["user_id"], $kode, $asal, $tujuan, $kelas, $jml, $tgl, $total, $pNama, $pHp, $pEmail,
                                json_encode($daftar, JSON_UNESCAPED_UNICODE)]);
             } catch (PDOException $e) {
-                $err = "Pemesanan gagal disimpan. Pastikan tabel pemesanan sudah diperbarui (jalankan pemesanan_update.sql).";
+                $err = "Pemesanan gagal disimpan. Pastikan tabel pemesanan sudah diperbarui (jalankan pembayaran_update.sql).";
             }
         }
 
         if ($err === "") {
-            $_SESSION["flash"] = ["sukses", "Pemesanan berhasil! Kode pemesanan: $kode"];
-            $_SESSION["panel"] = "tiket";
-            header("Location: index.php"); exit;
+            header("Location: bayar.php?kode=" . urlencode($kode) . "&auto=1"); exit;   // lanjut ke pembayaran
         }
         $flash = ["error", $err];
 
     } elseif ($aksi === "batal") {
         try {
-            $pdo->prepare("UPDATE pemesanan SET status = 'dibatalkan' WHERE id = ? AND user_id = ? AND status = 'berhasil' AND tanggal_berangkat >= CURDATE()")
-                ->execute([(int)($_POST["id"] ?? 0), $_SESSION["user_id"]]);
+            $st = $pdo->prepare("UPDATE pemesanan SET status = 'dibatalkan' WHERE id = ? AND user_id = ? AND status = 'berhasil' AND tanggal_berangkat >= CURDATE()");
+            $st->execute([(int)($_POST["id"] ?? 0), $_SESSION["user_id"]]);
+            if ($st->rowCount() === 1) poin_cabut_pemesanan($pdo, (int)$_POST["id"], (int)$_SESSION["user_id"]);   // poin tiket ikut ditarik
             $_SESSION["flash"] = ["sukses", "Pemesanan berhasil dibatalkan."];
         } catch (PDOException $e) {
             $_SESSION["flash"] = ["error", "Gagal membatalkan pemesanan."];
@@ -157,6 +158,19 @@ try {
 }
 
 // Tiket aktif = berhasil & belum lewat tanggal berangkat (urut paling dekat)
+// Riwayat top up dan poin (kosong saja kalau tabelnya belum dibuat)
+$riwayatTopup = []; $riwayatPoin = [];
+if ($login) {
+    try {
+        $t = $pdo->prepare("SELECT kode, total, status, dibuat_pada FROM topup WHERE user_id = ? ORDER BY dibuat_pada DESC LIMIT 20");
+        $t->execute([$_SESSION["user_id"]]);
+        $riwayatTopup = $t->fetchAll(PDO::FETCH_ASSOC);
+        $t = $pdo->prepare("SELECT poin, keterangan, dibuat_pada FROM poin_log WHERE user_id = ? ORDER BY id DESC LIMIT 20");
+        $t->execute([$_SESSION["user_id"]]);
+        $riwayatPoin = $t->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) { }
+}
+
 $tiket = array_values(array_filter($riwayat, function ($x) {
     return $x["status"] === "berhasil" && $x["tanggal_berangkat"] >= date("Y-m-d");
 }));
@@ -282,6 +296,7 @@ if ($panelAwal === "beranda") { require "beranda.php"; exit; }
   .trx .kanan{text-align:right;font-weight:700;font-size:14px}
   .stat{display:inline-block;font-size:11px;padding:3px 8px;border-radius:10px;margin-top:4px}
   .stat.berhasil{background:#ebfbee;color:#2b8a3e}.stat.dibatalkan{background:#fff1f0;color:#c92a2a}
+  .stat.menunggu{background:#fff4cc;color:#a16207}.stat.kedaluwarsa{background:#f1f3f5;color:#667085}
   .alert{border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px}
   .alert.error{background:#fff1f0;color:#c92a2a;border:1px solid #ffc9c9}
   .alert.sukses{background:#ebfbee;color:#2b8a3e;border:1px solid #b2f2bb}
@@ -378,14 +393,14 @@ if ($panelAwal === "beranda") { require "beranda.php"; exit; }
 
     <div class="dompet">
       <div class="atas">
-        <div class="saldo"><span>ArrivoPay</span><strong>Rp0 &rsaquo;</strong></div>
+        <div class="saldo"><span>ArrivoPay</span><strong><a href="topup.php"><?= $h(fmt_rp($saldo)) ?> &rsaquo;</a></strong></div>
         <div class="mini">
           <a href="#"><i>📷</i>Scan</a>
-          <a href="#"><i>➕</i>Top Up</a>
+          <a href="topup.php"><i>➕</i>Top Up</a>
           <a href="#" onclick="buka('riwayat');return false"><i>🕘</i>Riwayat</a>
         </div>
       </div>
-      <div class="bawah"><span>🪙 <b>0</b> Poin</span><?php if ($login): ?><a href="#" class="premium t-<?= $tier["kode"] ?>" onclick="buka('riwayat');return false"><?= $tier["ikon"] ?> <?= $h($tier["nama"]) ?> &rsaquo;</a><?php else: ?><a href="login.php" class="premium t-beginner">Masuk / Daftar &rsaquo;</a><?php endif; ?></div>
+      <div class="bawah"><span>🪙 <b><?= number_format($poin, 0, ",", ".") ?></b> Poin</span><?php if ($login): ?><a href="#" class="premium t-<?= $tier["kode"] ?>" onclick="buka('riwayat');return false"><?= $tier["ikon"] ?> <?= $h($tier["nama"]) ?> &rsaquo;</a><?php else: ?><a href="login.php" class="premium t-beginner">Masuk / Daftar &rsaquo;</a><?php endif; ?></div>
     </div>
 
     <div class="lw">
@@ -477,7 +492,7 @@ if ($panelAwal === "beranda") { require "beranda.php"; exit; }
         </div>
 
         <div class="totalbar"><span>Estimasi total</span><b id="tot">Rp0</b></div>
-        <button class="btnpesan">Pesan Tiket</button>
+        <button class="btnpesan">Lanjut ke Pembayaran</button>
       </form>
     </div>
   </section>
@@ -546,7 +561,7 @@ if ($panelAwal === "beranda") { require "beranda.php"; exit; }
       <div class="tier t-<?= $tier["kode"] ?>">
         <small>Tingkat member kamu</small>
         <h3><?= $tier["ikon"] ?> <?= $h($tier["nama"]) ?></h3>
-        <div class="jml"><?= $jumlah ?> pemesanan berhasil</div>
+        <div class="jml"><?= $jumlah ?> pemesanan berhasil &middot; 🪙 <?= number_format($poin, 0, ",", ".") ?> poin</div>
         <div class="bar"><div style="width:<?= $persen ?>%"></div></div>
         <div class="ket">
           <?php if ($berikut): ?>
@@ -567,6 +582,26 @@ if ($panelAwal === "beranda") { require "beranda.php"; exit; }
             <small><?= $h($x["kode"]) ?> &middot; <?= $h(date("d M Y", strtotime($x["tanggal_berangkat"]))) ?><?= $x["kelas"] ? " &middot; " . $h($x["kelas"]) . " &middot; " . (int)$x["jumlah_penumpang"] . " org" : "" ?></small>
           </div>
           <div class="kanan">Rp<?= number_format((int)$x["total"], 0, ",", ".") ?><br><span class="stat <?= $h($x["status"]) ?>"><?= $h(ucfirst($x["status"])) ?></span></div>
+        </div>
+      <?php endforeach; endif; ?>
+
+      <h2 class="subjudul">Riwayat Top Up</h2>
+      <?php if (!$riwayatTopup): ?>
+        <div class="kosong" style="padding:30px 10px"><i>💳</i>Belum ada top up.<br><a href="topup.php" class="tombol">Top Up Sekarang</a></div>
+      <?php else: foreach ($riwayatTopup as $x): ?>
+        <div class="trx">
+          <div><b>Top up ArrivoPay</b><small><?= $h($x["kode"]) ?> &middot; <?= $h(date("d M Y, H:i", strtotime($x["dibuat_pada"]))) ?></small></div>
+          <div class="kanan"><?= $h(fmt_rp((int)$x["total"])) ?><br><span class="stat <?= $h($x["status"]) ?>"><?= $h(ucfirst($x["status"])) ?></span></div>
+        </div>
+      <?php endforeach; endif; ?>
+
+      <h2 class="subjudul">Riwayat Poin</h2>
+      <?php if (!$riwayatPoin): ?>
+        <div class="kosong" style="padding:30px 10px"><i>🪙</i>Belum ada poin. Top up atau pesan tiket untuk mulai mengumpulkan.</div>
+      <?php else: foreach ($riwayatPoin as $x): ?>
+        <div class="trx">
+          <div><b><?= $h($x["keterangan"]) ?></b><small><?= $h(date("d M Y, H:i", strtotime($x["dibuat_pada"]))) ?></small></div>
+          <div class="kanan" style="color:<?= (int)$x["poin"] >= 0 ? "#2b8a3e" : "#c92a2a" ?>"><?= (int)$x["poin"] >= 0 ? "+" : "" ?><?= (int)$x["poin"] ?> poin</div>
         </div>
       <?php endforeach; endif; ?>
       <?php endif; ?>
