@@ -3,7 +3,11 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
+<<<<<<< HEAD
 -- Generation Time: Dec 15, 2026 at 11:13 AM
+=======
+-- Generation Time: Dec 15, 2026 at 10:32 AM
+>>>>>>> af3f2afbf19d4c825a10db5f3fc5121838b8862a
 -- Server version: 8.4.7
 -- PHP Version: 8.3.28
 
@@ -179,7 +183,11 @@ CREATE TABLE IF NOT EXISTS `topup` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_kode` (`kode`),
   KEY `user_id` (`user_id`)
+<<<<<<< HEAD
 ) ENGINE=MyISAM AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+=======
+) ENGINE=MyISAM AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+>>>>>>> af3f2afbf19d4c825a10db5f3fc5121838b8862a
 
 --
 -- Dumping data for table `topup`
@@ -196,10 +204,14 @@ INSERT INTO `topup` (`id`, `user_id`, `kode`, `total`, `status`, `snap_token`, `
 (8, 15, 'TUPC5DC3', 1000000, 'berhasil', '9bdeea91-e752-4198-b048-94796a5ffcd0', 'dana', 0, '2026-12-14 17:13:43', '2026-12-14 17:13:50'),
 (9, 15, 'TUPA31EA', 1000000, 'berhasil', 'cc6e0df0-e8c2-4443-932a-c8a749ee34a0', 'dana', 0, '2026-12-15 17:06:07', '2026-12-15 17:06:23'),
 (10, 15, 'TUPEB0C7', 100000, 'dibatalkan', '9d450b75-34a6-45bc-a194-89a2c6d5b338', NULL, 0, '2026-12-15 17:12:43', NULL),
+<<<<<<< HEAD
 (11, 15, 'TUP4352E', 1000000, 'dibatalkan', '6e162f70-560c-4ba6-9134-5577da15789f', NULL, 0, '2026-12-15 17:13:36', NULL),
 (12, 25, 'TUPBC74D', 2000000, 'menunggu', NULL, NULL, 0, '2026-12-15 17:41:26', NULL),
 (13, 25, 'TUP2414F', 2000000, 'menunggu', NULL, NULL, 0, '2026-12-15 17:43:06', NULL),
 (14, 25, 'TUP746E6', 2000000, 'menunggu', NULL, NULL, 0, '2026-12-15 17:44:53', NULL);
+=======
+(11, 15, 'TUP4352E', 1000000, 'dibatalkan', '6e162f70-560c-4ba6-9134-5577da15789f', NULL, 0, '2026-12-15 17:13:36', NULL);
+>>>>>>> af3f2afbf19d4c825a10db5f3fc5121838b8862a
 
 -- --------------------------------------------------------
 
@@ -219,7 +231,11 @@ CREATE TABLE IF NOT EXISTS `users` (
   `poin` int NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
+<<<<<<< HEAD
 ) ENGINE=MyISAM AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+=======
+) ENGINE=MyISAM AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+>>>>>>> af3f2afbf19d4c825a10db5f3fc5121838b8862a
 
 --
 -- Dumping data for table `users`
@@ -233,8 +249,12 @@ INSERT INTO `users` (`id`, `nama`, `email`, `no_hp`, `password`, `created_at`, `
 (15, 'Albani Rasya Surya Saputra', 'rasyaalbani61@gmail.com', '085331377677', '111222', '2026-12-13 16:34:37', 2239000, 561),
 (22, 'udin', '23081494111@mhs.unesa.ac.id', '085331377600', '111222', '2026-12-14 10:00:18', 0, 0),
 (23, 'dinn', 'muhammadkhoiruddin.2311@mhs.unesa.ac.id', '085331377698', '222111', '2026-12-14 10:02:16', 0, 0),
+<<<<<<< HEAD
 (24, 'kakak udin', 'm.khoiruddin9a@gmail.com', '085331377666', '000111', '2026-12-14 10:07:02', 1500000, 150),
 (25, 'Erzafani', 'anakkuat10@gmail.com', '082132567865', '101010', '2026-12-15 10:40:36', 0, 0);
+=======
+(24, 'kakak udin', 'm.khoiruddin9a@gmail.com', '085331377666', '000111', '2026-12-14 10:07:02', 1500000, 150);
+>>>>>>> af3f2afbf19d4c825a10db5f3fc5121838b8862a
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
