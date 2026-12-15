@@ -49,6 +49,7 @@ if ($err) $flash = ["error", $err];
 $judulHalaman = "Top Up - Arrivo"; $menuAktif = "beranda";
 $sapaKecil = "ArrivoPay";
 $sapaBesar = "Top Up Saldo";
+$temaBeranda = true;
 include __DIR__ . "/layout_atas.php";
 $PRESET = [20000, 50000, 100000, 200000, 500000, 1000000];
 ?>

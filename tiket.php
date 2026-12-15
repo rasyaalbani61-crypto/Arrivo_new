@@ -109,6 +109,7 @@ if ($login) {
 $judulHalaman = "Tiket Saya - Arrivo"; $menuAktif = "tiket";
 $sapaKecil = "Perjalananmu";
 $sapaBesar = "Tiket saya";
+$temaBeranda = true;
 include __DIR__ . "/layout_atas.php";
 ?>
 

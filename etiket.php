@@ -10,7 +10,7 @@ $q->execute([trim($_GET["kode"] ?? ""), (int)$_SESSION["user_id"]]);
 $row = $q->fetch(PDO::FETCH_ASSOC);
 if (!$row) { header("Location: tiket.php"); exit; }
 
-$penumpang = array_column(json_decode($row["penumpang"] ?? "[]", true) ?: [], "nama");
+$penumpang = array_map(function ($p) { return $p["nama"] . (!empty($p["kursi"]) ? " (Kursi " . $p["kursi"] . ")" : ""); }, json_decode($row["penumpang"] ?? "[]", true) ?: []);
 $data = [
     "kode" => $row["kode"], "asal" => $row["asal"], "tujuan" => $row["tujuan"],
     "tanggal" => date("d M Y", strtotime($row["tanggal_berangkat"])),
@@ -27,6 +27,7 @@ $login = true;
 $judulHalaman = "E-Ticket - Arrivo"; $menuAktif = "tiket";
 $sapaKecil = "Pembayaran lunas";
 $sapaBesar = "E-Ticket";
+$temaBeranda = true;
 include __DIR__ . "/layout_atas.php";
 ?>
   <div class="isi">

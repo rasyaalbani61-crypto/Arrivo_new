@@ -29,6 +29,7 @@ $waktu  = $row["dibayar_pada"] ? date("d M Y, H:i", strtotime($row["dibayar_pada
 $judulHalaman = "Top Up Berhasil - Arrivo"; $menuAktif = "beranda";
 $sapaKecil = "ArrivoPay";
 $sapaBesar = "Top Up Berhasil";
+$temaBeranda = true;
 include __DIR__ . "/layout_atas.php";
 ?>
 <style>

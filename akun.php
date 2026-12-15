@@ -41,9 +41,10 @@ if (!empty($user["created_at"])) {
 ?>
 <?php
 $judulHalaman = "Akun - Arrivo"; $menuAktif = "akun"; $cssHalaman = "akun";
-$login = true;
+$login = true; $nama = $namaTampil;
 $sapaKecil = "Pengaturan";
 $sapaBesar = "Akun saya";
+$temaBeranda = true;
 include __DIR__ . "/layout_atas.php";
 ?>
 
@@ -66,6 +67,7 @@ include __DIR__ . "/layout_atas.php";
     </section>
 
     <section class="kotak">
+      <a class="pilih" href="riwayat.php#member"><i>🏅</i>Riwayat &amp; Tingkat Member<em>&rsaquo;</em></a>
       <a class="pilih" href="tiket.php"><i>🎫</i>Tiket saya<em>&rsaquo;</em></a>
       <a class="pilih" href="lupa.php"><i>🔒</i>Ubah kata sandi<em>&rsaquo;</em></a>
       <a class="pilih" href="#"><i>💬</i>Pusat bantuan<em>&rsaquo;</em></a>

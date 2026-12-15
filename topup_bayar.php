@@ -80,6 +80,7 @@ unset($_SESSION["flash"], $_SESSION["panel"]);
 $judulHalaman = "Bayar Top Up - Arrivo"; $menuAktif = "beranda";
 $sapaKecil = "Satu langkah lagi";
 $sapaBesar = "Pembayaran Top Up";
+$temaBeranda = true;
 include __DIR__ . "/layout_atas.php";
 ?>
 

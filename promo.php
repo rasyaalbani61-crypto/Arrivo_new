@@ -96,6 +96,7 @@ if ($detail) {
     $sapaKecil = "Hemat perjalanan";
     $sapaBesar = "Promo";
 }
+$temaBeranda = true;
 include __DIR__ . "/layout_atas.php";
 ?>
 

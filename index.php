@@ -190,6 +190,7 @@ if ($berikut) {
 
 $h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
 if ($panelAwal === "beranda") { require "beranda.php"; exit; }
+if ($panelAwal === "riwayat") { header("Location: riwayat.php"); exit; }
 ?>
 <!DOCTYPE html>
 <html lang="id">

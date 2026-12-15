@@ -92,6 +92,7 @@ $nama = $_SESSION["user_nama"] ?? "";
 $judulHalaman = "Pembayaran - Arrivo"; $menuAktif = "kereta";
 $sapaKecil = "Satu langkah lagi";
 $sapaBesar = "Pembayaran";
+$temaBeranda = true;
 include __DIR__ . "/layout_atas.php";
 ?>
 

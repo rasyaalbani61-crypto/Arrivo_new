@@ -110,24 +110,23 @@ include __DIR__ . "/layout_atas.php";
         <div class="tiket-atas">
           <a class="saldo" href="topup.php" style="color:inherit"><small>ArrivoPay</small><strong><?= $h(fmt_rp($saldo)) ?> &rsaquo;</strong></a>
           <div class="tiga">
-            <a href="#"><i>📷</i>Scan</a>
             <a href="<?= $login ? "topup.php" : "login.php?perlu=1" ?>"><i>➕</i>Top Up</a>
-            <a href="index.php?panel=riwayat"><i>🕘</i>Riwayat</a>
+            <a href="riwayat.php"><i>🕘</i>Riwayat</a>
           </div>
         </div>
         <div class="tiket-bawah">
           <span>🪙 <b><?= number_format($poin, 0, ",", ".") ?></b> Poin</span>
-          <a class="level" href="<?= $login ? "index.php?panel=riwayat" : "login.php" ?>"><?= $login ? $tier["ikon"] . " " . $h($tier["nama"]) : "Masuk / Daftar" ?> &rsaquo;</a>
+          <a class="level" href="<?= $login ? "riwayat.php#member" : "login.php" ?>"><?= $login ? $tier["ikon"] . " " . $h($tier["nama"]) : "Masuk / Daftar" ?> &rsaquo;</a>
         </div>
       </div>
     </div>
 
     <div class="layanan">
-      <a href="kereta.php"><i class="c1"><img src="img/antar-kota.jpg" alt=""></i>Antar Kota</a>
-      <a href="#"><i class="c2"><img src="img/lokal.jpg" alt=""></i>Lokal</a>
-      <a href="#"><i class="c3"><img src="img/komuter.jpg" alt=""></i>Komuter</a>
-      <a href="#"><i class="c4"><img src="img/lrt.jpg" alt=""></i>LRT</a>
-      <a href="#"><i class="c9"><img src="img/lainnya.jpg" alt=""></i>Lebih Banyak</a>
+      <a href="kereta.php?jenis=antar-kota"><i class="c1"><img src="img/antar-kota.jpg" alt=""></i>Antar Kota</a>
+      <a href="kereta.php?jenis=lokal"><i class="c2"><img src="img/lokal.jpg" alt=""></i>Lokal</a>
+      <a href="kereta.php?jenis=komuter"><i class="c3"><img src="img/komuter.jpg" alt=""></i>Komuter</a>
+      <a href="kereta.php?jenis=lrt"><i class="c4"><img src="img/lrt.jpg" alt=""></i>LRT</a>
+      <a href="promo.php"><i class="c9"><img src="img/lainnya.jpg" alt=""></i>Lebih Banyak</a>
     </div>
 
     <section class="judul-besar" aria-label="Arrivo">
@@ -142,7 +141,7 @@ include __DIR__ . "/layout_atas.php";
         <div class="jalur" aria-hidden="true"><b></b><s></s><b></b><s></s><b class="hot"></b></div>
         <h2>Live Tracking <em>Baru ✦</em></h2>
         <p>Lihat lokasi dan status perjalanan kereta kamu secara real-time.</p>
-        <a class="btn" href="#">Buka Live Tracking</a>
+        <a class="btn" href="kereta.php#live-tracking">Buka Live Tracking</a>
       </section>
       <section class="iklan">
         <b>81<sup>th</sup></b>
