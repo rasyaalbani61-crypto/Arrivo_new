@@ -49,12 +49,7 @@ function kirim_email($user, $pass, $to, $toName, $subject, $html, &$err) {
 
 require __DIR__ . "/auth.php";
 wajib_tamu();
-try {
-    $pdo = new PDO("mysql:host=localhost;dbname=arrivo;charset=utf8mb4", "root", "");
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Koneksi database gagal: " . $e->getMessage());
-}
+require_once __DIR__ . "/koneksi.php";
 
 // tombol "ganti email / kirim ulang"
 if (isset($_GET["ulang"])) {

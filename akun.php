@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . "/koneksi.php";
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
 
@@ -22,8 +23,6 @@ if (!$id && !$email && !$nama) { header("Location: login.php"); exit; }
 
 $user = ["nama" => $nama, "email" => $email, "no_hp" => "", "created_at" => ""];
 try {
-    $pdo = new PDO("mysql:host=localhost;dbname=arrivo;charset=utf8mb4", "root", "");
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $q = null;
     if ($id)         { $q = $pdo->prepare("SELECT nama, email, no_hp, created_at FROM users WHERE id = ?");    $q->execute([$id]); }
     elseif ($email)  { $q = $pdo->prepare("SELECT nama, email, no_hp, created_at FROM users WHERE email = ?"); $q->execute([$email]); }

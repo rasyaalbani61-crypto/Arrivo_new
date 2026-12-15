@@ -7,13 +7,8 @@ require_once __DIR__ . "/admin_lib.php";
 $SANDI_POLOS = true;
 
 
-// Koneksi database (default WAMP: user root, password kosong)
-try {
-    $pdo = new PDO("mysql:host=localhost;dbname=arrivo;charset=utf8mb4", "root", "");
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Koneksi database gagal: " . $e->getMessage());
-}
+// Gunakan koneksi database terpusat
+require_once __DIR__ . "/koneksi.php";
 
 $pesan = "";
 $tipe  = "error";

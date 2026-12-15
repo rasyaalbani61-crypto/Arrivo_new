@@ -7,12 +7,7 @@ if (!isset($_SESSION["reset_verified"])) {
     header("Location: lupa.php"); exit;
 }
 
-try {
-    $pdo = new PDO("mysql:host=localhost;dbname=arrivo;charset=utf8mb4", "root", "");
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Koneksi database gagal: " . $e->getMessage());
-}
+require_once __DIR__ . "/koneksi.php";
 
 $pesan = "";
 $tipe  = "error";
