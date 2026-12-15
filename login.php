@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . "/auth.php";
 wajib_tamu();
+require_once __DIR__ . "/admin_lib.php";
 
 // true = sandi disimpan apa adanya (hanya untuk belajar), false = di-hash (aman)
 $SANDI_POLOS = true;
@@ -24,7 +25,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $password = $_POST["password"] ?? "";
 
     if ($aksi === "login") {
-        // ---------- PROSES MASUK ----------
+        // ---------- ADMIN: sandi benar -> kirim kode OTP ke email Arrivo ----------
+        $admin = admin_cari($pdo, $email);
+        if ($admin) {
+            $sisa = admin_sisa_kunci($pdo, (int)$admin["id"]);
+            if ($sisa > 0) {
+                $pesan = "Terlalu banyak percobaan. Coba lagi dalam $sisa menit.";
+            } elseif (password_verify($password, $admin["password"])) {
+                list($ok, $err, $dev) = admin_kirim_otp($admin);
+                if ($ok || $dev !== "") {
+                    if (!$ok) $_SESSION["admin_info"] = "MODE TES - email gagal ($err). Kode OTP kamu: $dev";
+                    header("Location: admin_otp.php"); exit;
+                }
+                unset($_SESSION["admin_otp"]);
+                $pesan = "Gagal mengirim kode OTP: $err";
+            } else {
+                admin_catat_gagal($pdo, (int)$admin["id"]);
+                $pesan = "Email atau kata sandi salah.";
+            }
+        } else {
+        // ---------- PROSES MASUK (pengguna biasa) ----------
         $q = $pdo->prepare("SELECT id, nama, password FROM users WHERE email = ?");
         $q->execute([$email]);
         $user = $q->fetch(PDO::FETCH_ASSOC);
@@ -38,6 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             exit;
         }
         $pesan = "Email atau kata sandi salah.";
+        }  // akhir: pengguna biasa
 
     } elseif ($aksi === "daftar") {
         // ---------- PROSES DAFTAR ----------
@@ -54,7 +75,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         else {
             $cek = $pdo->prepare("SELECT id FROM users WHERE email = ?");
             $cek->execute([$email]);
-            if ($cek->fetch()) {
+            if ($cek->fetch() || admin_email_ada($pdo, $email)) {
                 $pesan = "Email sudah terdaftar. Silakan masuk.";
             } else {
                 $hash = $SANDI_POLOS ? $password : password_hash($password, PASSWORD_DEFAULT);

@@ -10,6 +10,7 @@ if (!isset($h)) {
 }
 ?>
 <?php
+require_once __DIR__ . "/promo_data.php";
 $judulHalaman = "Beranda - Arrivo"; $menuAktif = "beranda"; $cssHalaman = "beranda";
 $sapaKecil = $salam;
 $sapaBesar = $login ? $h($nama) : "Selamat datang di Arrivo";
@@ -147,9 +148,12 @@ include __DIR__ . "/layout_atas.php";
     </div>
 
     <div class="seksi"><h2>Promo terbaru</h2><a href="promo.php">Lihat semua</a></div>
-    <div class="geser">
-      <a class="kartu" href="promo.php"><div class="gbr g1"></div><p>THE NUSANTARA EXPLORER</p></a>
-      <a class="kartu" href="promo.php"><div class="gbr g2"></div><p>THE NIGHT TRAIN, DISKON 20%</p></a>
+        <div class="slider" id="sliderPromo">
+      <div class="slider-track">
+      <?php foreach ($PROMO as $slug => $p): if (promo_status($p) === "berakhir") continue; ?>
+        <a class="kartu" href="promo.php?id=<?= urlencode($slug) ?>"><img class="gbr" src="<?= $h($p["gambar"]) ?>" alt="" draggable="false"><p><?= $h($p["judul"]) ?></p><small><?= $h($p["hadiah"]) ?> &middot; s.d. <?= $h(tgl_indo($p["sampai"])) ?></small></a>
+      <?php endforeach; ?>
+      </div>
     </div>
 
     <div class="seksi"><h2>Artikel pilihan</h2><a href="index.php?panel=artikel">Lihat semua</a></div>
@@ -214,8 +218,8 @@ include __DIR__ . "/layout_atas.php";
 <script>
 // Slider artikel: jalan sendiri ke kanan 1 kartu per langkah, tapi tetap bisa digeser
 // (geser jari di HP, tarik pakai mouse, atau scroll horizontal) dan berputar tanpa putus.
-(function () {
-  var slider = document.getElementById("sliderArtikel");
+function pasangSlider(id, jeda) {
+  var slider = document.getElementById(id);
   if (!slider) return;
   var track = slider.querySelector(".slider-track");
   var asli = [].slice.call(track.children), n = asli.length;
@@ -277,8 +281,10 @@ include __DIR__ . "/layout_atas.php";
   window.addEventListener("resize", kePosisiAwal);
   window.addEventListener("load", kePosisiAwal);
   kePosisiAwal();
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(maju, 3500);
-})();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(maju, jeda);
+}
+pasangSlider("sliderArtikel", 3500);
+pasangSlider("sliderPromo", 3500);
 </script>
 
 <?php include __DIR__ . "/layout_bawah.php"; ?>

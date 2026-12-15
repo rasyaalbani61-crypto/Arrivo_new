@@ -1,0 +1,73 @@
+/* ===== promo.css: halaman Promo (daftar + detail) ===== */
+
+/* Filter */
+.filter{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 20px}
+.chip{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:14px;padding:9px 18px;border-radius:999px;background:#eef3ff;color:var(--biru);transition:background .2s,color .2s,transform .2s}
+.chip:hover{transform:translateY(-2px)}
+.chip.on{background:var(--biru);color:#fff}
+.filter-info{margin-left:auto;font-size:13px;font-weight:600;color:var(--abu)}
+
+/* Kartu promo */
+.promo-kisi .kartu{position:relative;transition:transform .25s,box-shadow .25s}
+.promo-kisi .kartu:hover{transform:translateY(-5px);box-shadow:0 20px 40px rgba(10,34,96,.2)}
+.gbr-wrap{position:relative}
+.kisi .gbr{aspect-ratio:15/8;height:auto}
+.promo-kisi .kartu p{margin-top:12px;font-size:16px;font-weight:800;line-height:1.35}
+.kisi .periode{margin-top:8px;font-size:13px;font-weight:700;color:var(--oranye-tua)}
+.kartu.berakhir{opacity:.6;filter:grayscale(.6)}
+
+.stempel{position:absolute;right:12px;top:12px;background:#16a34a;color:#fff;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;box-shadow:0 4px 10px rgba(22,163,74,.4)}
+
+/* Lencana kategori */
+.lencana{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.03em;padding:6px 12px;border-radius:999px;color:#fff;background:var(--biru);box-shadow:0 4px 10px rgba(10,34,96,.25)}
+.lencana.cashback{background:#7c3aed}
+.lencana.diskon{background:var(--oranye-tua)}
+.lencana.member{background:#0d9488}
+.lencana.habis{background:#64748b}
+.lencana.segera{background:#0369a1}
+.lencana-baris{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+
+/* Detail */
+.balik{display:inline-block;margin:0 0 14px;font-weight:700;color:#fff;background:rgba(10,34,96,.55);padding:8px 16px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.balik:hover{background:rgba(10,34,96,.8)}
+.detail{overflow:hidden;padding:0}
+.detail-gbr{display:block;width:100%;aspect-ratio:15/8;max-height:460px;object-fit:cover}
+.detail-isi{padding:26px 32px 32px}
+.detail-isi h2{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.25}
+.isi-teks{margin-top:10px;line-height:1.65;color:var(--abu);font-size:16px}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.info div{background:#f4f7ff;border-radius:18px;padding:14px 16px}
+.info small{display:block;font-size:12px;font-weight:700;color:var(--abu);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.info b{font-size:16px;font-weight:800}
+.info .kode{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;color:var(--oranye-tua)}
+
+.progres{margin-top:22px;border:2px dashed #d6ddee;border-radius:20px;padding:16px 18px}
+.progres-atas{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.progres-atas span{font-weight:800;color:var(--biru)}
+.bar{height:14px;border-radius:999px;background:#e8eefc;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7c3aed,#ec4899);transition:width .6s}
+.progres small{display:block;margin-top:10px;font-weight:600;color:var(--abu)}
+
+.aksi-klaim{margin-top:24px;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.aksi-klaim .tombol{text-align:center}
+.utama .tombol.nonaktif{background:#cbd5e1;color:#64748b;cursor:not-allowed}
+.utama .tombol.nonaktif:hover{transform:none}
+.utama .tombol.sukses{background:linear-gradient(120deg,#16a34a,#22c55e);cursor:default}
+.utama .tombol.sukses:hover{transform:none}
+.tombol-garis{display:block;text-align:center;font-weight:800;color:var(--biru);border:2px solid var(--biru);border-radius:18px;padding:13px 28px;transition:background .2s}
+.tombol-garis:hover{background:#eef3ff}
+
+.syarat{margin-top:20px!important}
+.daftar{padding-left:30px;margin-top:10px;line-height:1.65;color:var(--tinta);font-size:15px}
+.daftar li{padding:4px 0 4px 4px}
+.daftar li::marker{color:var(--oranye-tua);font-weight:800}
+
+.seksi-kecil{font-size:20px;font-weight:800;margin:30px 0 14px}
+.kisi.kecil{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.kisi.kecil .kartu p{margin-top:10px;font-size:14px;font-weight:700;line-height:1.35}
+
+@media (max-width:860px){
+  .detail-isi{padding:20px 20px 26px}
+  .info{grid-template-columns:1fr}
+  .filter-info{margin-left:0;width:100%}
+}

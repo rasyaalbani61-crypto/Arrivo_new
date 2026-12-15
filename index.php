@@ -13,14 +13,14 @@ $TIER = [
 // ============ ARTIKEL PILIHAN: berita KAI (ringkasan sendiri, klik untuk baca sumbernya) ============
 // Untuk menambah artikel: [judul, ringkasan, sumber dan tanggal, link]
 $ARTIKEL = [
-    ["Diskon 30 Persen Tiket KAI Masih Tersedia, 579 Ribu Tiket Telah Terjual untuk Nataru", " Hingga Rabu (9/12) pukul 10.00 WIB, PT Kereta Api Indonesia (Persero) (KAI) mencatat sebanyak 579.896 tiket diskon telah terjual atau mencapai 55,55 persen dari total kuota 1.043.896 tiket.", "ArtikelKAI, 09 Des 2026",
-     "https://www.kai.id/publikasi/artikel-berita/diskon-30-persen-tiket-kai-masih-tersedia-579-ribu-tiket-telah-terjual-untuk-nataru"],
-    ["Diskon 30% Tiket Kereta Api Nataru Makin Diminati, 53% Kuota Telah Terjual", "Hingga Selasa, 8 Desember 2026, pukul 10.00 WIB, penjualan tiket stimulus mencapai 558.983 tiket atau 53,55% dari total kuota sebanyak 1.043.896 tiket.", "ArtikelKAI, 08 Des 2026",
-     "https://www.kai.id/publikasi/artikel-berita/diskon-30-tiket-kereta-api-nataru-makin-diminati-53-kuota-telah-terjual"],
-    ["Daop 6 Yogyakarta masih punya kursi Nataru", "Tersedia 245.091 tempat duduk, sebagian besar untuk kereta jarak jauh.", "ANTARA, 13 Des 2026",
-     "https://megapolitan.antaranews.com/berita/569311/245091-tiket-kereta-api-daop-6-yogyakarta-masih-tersedia-untuk-periode-libur-nataru"],
-    ["KAI Sumut jual 32.726 tiket Nataru", "Angka per 8 Desember untuk berbagai tujuan di Sumatera Utara.", "VIVA Medan, 9 Des 2026",
-     "https://medan.viva.co.id/sumut/16094-kai-sumut-catat-32726-tiket-kereta-api-nataru-20262027-ludes-terjual"],
+    ["Empat Hari Jelang Nataru, KAI Catat 1,56 Juta Tiket Terjual, Masih Ada 2 Juta Kursi Tersedia", "Masyarakat yang berencana bepergian menggunakan kereta api pada libur Natal 2026 dan Tahun Baru 2027 (Nataru) masih memiliki banyak pilihan jadwal keberangkatan", "ArtikelKAI, 13 Des 2026",
+     "https://www.kai.id/publikasi/artikel-berita/empat-hari-jelang-nataru-kai-catat-156-juta-tiket-terjual-masih-ada-2-juta-kursi-tersedia"],
+    ["Whoosh Layani Lebih dari 1 Juta Pelanggan Mancanegara, Jumlah Penumpang Terus Tumbuh", "Kereta Cepat Whoosh semakin menarik minat masyarakat, termasuk pelanggan dari berbagai negara.", "ArtikelKAI, 13 Des 2026",
+     "https://www.kai.id/publikasi/artikel-berita/whoosh-layani-lebih-dari-1-juta-pelanggan-mancanegara-jumlah-penumpang-terus-tumbuh"],
+    ["KAI dan Krakatau Steel Perkuat Sinergi, Kembangkan Material Kereta dan Integrasi Logistik Nasional", "PT Kereta Api Indonesia (Persero) (KAI) dan PT Krakatau Steel (Persero) Tbk memperkuat sinergi antara industri perkeretaapian dan industri baja melalui kerja sama strategis dalam penyediaan serta pengembangan material perkeretaapian dan bisnis terintegrasi.", "ArtikelKAI, 12 Des 2026",
+     "https://www.kai.id/publikasi/artikel-berita/kai-dan-krakatau-steel-perkuat-sinergi-kembangkan-material-kereta-dan-integrasi-logistik-nasional"],
+    ["Mau Liburan Nataru Naik Kereta? KAI Tambah Hampir 400 Ribu Kursi, Total Kapasitas Capai 3,62 Juta", "Rencana liburan Natal 2026 dan Tahun Baru 2027 (Nataru) kini punya lebih banyak pilihan perjalanan dengan kereta api. PT Kereta Api Indonesia (Persero) (KAI) menambah kapasitas angkut sebanyak 397.806 tempat duduk atau 12,34 persen.", "ArtikelKAI, 10 Des 2026",
+     "https://www.kai.id/publikasi/artikel-berita/mau-liburan-nataru-naik-kereta-kai-tambah-hampir-400-ribu-kursi-total-kapasitas-capai-362-juta"],
 ];
 
 // ============ DAFTAR STASIUN & TARIF (simulasi) ============

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Dec 14, 2026 at 09:20 AM
+-- Generation Time: Dec 15, 2026 at 11:13 AM
 -- Server version: 8.4.7
 -- PHP Version: 8.3.28
 
@@ -24,6 +24,32 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `admin`
+--
+
+DROP TABLE IF EXISTS `admin`;
+CREATE TABLE IF NOT EXISTS `admin` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nama` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `gagal` tinyint NOT NULL DEFAULT '0',
+  `terkunci_sampai` datetime DEFAULT NULL,
+  `dibuat_pada` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `admin`
+--
+
+INSERT INTO `admin` (`id`, `nama`, `email`, `password`, `gagal`, `terkunci_sampai`, `dibuat_pada`) VALUES
+(1, 'Admin Arrivo', 'admin@gmail.com', '$2y$10$GqP8m98awygtA.FsCgWsLeyk1kBcSL0LEAncaP53mGo31kb1XzdR.', 2, NULL, '2026-12-15 18:09:19');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `password_resets`
 --
 
@@ -37,14 +63,16 @@ CREATE TABLE IF NOT EXISTS `password_resets` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `email` (`email`)
-) ENGINE=MyISAM AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `password_resets`
 --
 
 INSERT INTO `password_resets` (`id`, `email`, `otp_hash`, `expires_at`, `attempts`, `created_at`) VALUES
-(28, '25051204011@mhs.unesa.ac.id', '$2y$10$rQKRWBf3X.BIL.ISmCz7feqWtU1ErG/pNrlO8ZdGMAcYMIX.CrI1u', '2026-12-13 22:48:15', 0, '2026-12-13 22:43:15');
+(28, '25051204011@mhs.unesa.ac.id', '$2y$10$rQKRWBf3X.BIL.ISmCz7feqWtU1ErG/pNrlO8ZdGMAcYMIX.CrI1u', '2026-12-13 22:48:15', 0, '2026-12-13 22:43:15'),
+(33, '23081494111@mhs.unesa.ac.id', '$2y$10$UMBXbknfQIvxTLVwmhgaQOrEkFjUhBpEn46EIVqz5KkAfCA5wTybW', '2026-12-14 17:05:23', 0, '2026-12-14 17:00:23'),
+(34, 'muhammadkhoiruddin.2311@mhs.unesa.ac.id', '$2y$10$oMn2zUYR1EhzFtIhh.PoE.GMhPC4hHEe2O5Ux9VsWdKwozfYypONG', '2026-12-14 17:07:20', 0, '2026-12-14 17:02:20');
 
 -- --------------------------------------------------------
 
@@ -76,7 +104,7 @@ CREATE TABLE IF NOT EXISTS `pemesanan` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_kode` (`kode`),
   KEY `user_id` (`user_id`)
-) ENGINE=MyISAM AUTO_INCREMENT=32 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `pemesanan`
@@ -90,7 +118,88 @@ INSERT INTO `pemesanan` (`id`, `user_id`, `kode`, `asal`, `tujuan`, `kelas`, `ju
 (28, 15, 'ARVA80B5', 'Madiun', 'Surabaya Gubeng', 'Ekonomi', 1, '2027-01-09', 50000, 'dibatalkan', '2026-12-14 15:45:38', 'Albani Rasya Surya Saputra', '085331377677', 'rasyaalbani61@gmail.com', '[{\"nama\":\"Albani Rasya Surya Saputra\",\"nik\":\"1234567890123456\"}]', 'aa1471d0-86d2-4ad4-ae7c-0a4f4a813d3b', NULL, NULL, 2),
 (29, 15, 'ARV1D56F', 'Jakarta Gambir', 'Cirebon', 'Bisnis', 1, '2026-12-17', 143000, 'dibatalkan', '2026-12-14 15:53:25', 'Albani Rasya Surya Saputra', '085331377677', 'rasyaalbani61@gmail.com', '[{\"nama\":\"Albani Rasya Surya Saputra\",\"nik\":\"1234567890123456\"}]', '36f5a1c7-254c-4484-b001-f2188aa086b0', NULL, NULL, 2),
 (30, 15, 'ARV8881E', 'Malang', 'Madiun', 'Ekonomi', 1, '2026-12-17', 86000, 'dibatalkan', '2026-12-14 16:00:40', 'Albani Rasya Surya Saputra', '085331377677', 'rasyaalbani61@gmail.com', '[{\"nama\":\"Albani Rasya Surya Saputra\",\"nik\":\"1234567890123456\"}]', '3d767b09-5969-4a9f-8505-3dfb871e1157', NULL, NULL, 0),
-(31, 15, 'ARV2722A', 'Malang', 'Surabaya Gubeng', 'Ekonomi', 1, '2026-12-31', 50000, 'berhasil', '2026-12-14 16:06:36', 'Albani Rasya Surya Saputra', '085331377677', 'rasyaalbani61@gmail.com', '[{\"nama\":\"Albani Rasya Surya Saputra\",\"nik\":\"1234567890123456\"}]', '26de3410-d701-4974-8a51-edf9f1320e62', 'dana', '2026-12-14 16:14:36', 0);
+(31, 15, 'ARV2722A', 'Malang', 'Surabaya Gubeng', 'Ekonomi', 1, '2026-12-31', 50000, 'berhasil', '2026-12-14 16:06:36', 'Albani Rasya Surya Saputra', '085331377677', 'rasyaalbani61@gmail.com', '[{\"nama\":\"Albani Rasya Surya Saputra\",\"nik\":\"1234567890123456\"}]', '26de3410-d701-4974-8a51-edf9f1320e62', 'dana', '2026-12-14 16:14:36', 0),
+(32, 15, 'ARV4FD56', 'Bandung', 'Jakarta Gambir', 'Ekonomi', 1, '2026-12-18', 68000, 'dibatalkan', '2026-12-14 16:47:49', 'Albani Rasya Surya Saputra', '085331377677', 'rasyaalbani61@gmail.com', '[{\"nama\":\"Albani Rasya Surya Saputra\",\"nik\":\"1234567890123459\"}]', '68f38cdc-1f28-40c0-8f2e-042600084528', NULL, NULL, 2),
+(33, 15, 'ARVED454', 'Bandung', 'Yogyakarta', 'Ekonomi', 1, '2026-12-21', 162000, 'berhasil', '2026-12-14 17:14:25', 'Albani Rasya Surya Saputra', '085331377677', 'rasyaalbani61@gmail.com', '[{\"nama\":\"Albani Rasya Surya Saputra\",\"nik\":\"1234567890098765\"}]', 'b01b0316-f853-4592-9058-a93ee66740c1', 'arrivopay', '2026-12-14 17:14:33', 0),
+(34, 15, 'ARV73693', 'Jakarta Gambir', 'Cirebon', 'Ekonomi', 1, '2026-12-17', 99000, 'berhasil', '2026-12-15 17:06:47', 'Albani Rasya Surya Saputra', '085331377677', 'rasyaalbani61@gmail.com', '[{\"nama\":\"Albani Rasya Surya Saputra\",\"nik\":\"1234567890098765\"}]', '894304a8-9e05-431a-89e8-516eb230c88a', 'arrivopay', '2026-12-15 17:06:55', 0),
+(35, 15, 'ARV974B8', 'Surabaya Pasar Turi', 'Banyuwangi Baru', 'Ekonomi', 1, '2026-12-23', 90000, 'dibatalkan', '2026-12-15 17:08:28', 'Albani Rasya Surya Saputra', '085331377677', 'rasyaalbani61@gmail.com', '[{\"nama\":\"Albani Rasya Surya Saputra\",\"nik\":\"1234567890098734\"}]', 'f2714cec-a379-4ba4-a7cf-9479bb4fa76a', NULL, NULL, 0);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `poin_log`
+--
+
+DROP TABLE IF EXISTS `poin_log`;
+CREATE TABLE IF NOT EXISTS `poin_log` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `ref` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `poin` int NOT NULL,
+  `keterangan` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `dibuat_pada` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_ref` (`ref`),
+  KEY `user_id` (`user_id`)
+) ENGINE=MyISAM AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `poin_log`
+--
+
+INSERT INTO `poin_log` (`id`, `user_id`, `ref`, `poin`, `keterangan`, `dibuat_pada`) VALUES
+(1, 5, 'TIKET:ARVB06C9', 297, 'Pemesanan tiket ARVB06C9', '2026-12-14 16:25:51'),
+(2, 15, 'TIKET:ARV2722A', 50, 'Pemesanan tiket ARV2722A', '2026-12-14 16:25:51'),
+(3, 15, 'TOPUP:TUP56BE4', 50, 'Top up ArrivoPay TUP56BE4', '2026-12-14 16:57:45'),
+(4, 24, 'TOPUP:TUP81758', 50, 'Top up ArrivoPay TUP81758', '2026-12-14 17:12:41'),
+(5, 24, 'TOPUP:TUPE4383', 100, 'Top up ArrivoPay TUPE4383', '2026-12-14 17:12:51'),
+(6, 15, 'TOPUP:TUPC5DC3', 100, 'Top up ArrivoPay TUPC5DC3', '2026-12-14 17:13:50'),
+(7, 15, 'TIKET:ARVED454', 162, 'Pemesanan tiket ARVED454', '2026-12-14 17:14:33'),
+(8, 15, 'TOPUP:TUPA31EA', 100, 'Top up ArrivoPay TUPA31EA', '2026-12-15 17:06:23'),
+(9, 15, 'TIKET:ARV73693', 99, 'Pemesanan tiket ARV73693', '2026-12-15 17:06:55');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `topup`
+--
+
+DROP TABLE IF EXISTS `topup`;
+CREATE TABLE IF NOT EXISTS `topup` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `kode` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `total` int NOT NULL DEFAULT '0',
+  `status` enum('menunggu','berhasil','dibatalkan','kedaluwarsa') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'menunggu',
+  `snap_token` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `metode` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `percobaan` tinyint NOT NULL DEFAULT '0',
+  `dibuat_pada` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `dibayar_pada` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_kode` (`kode`),
+  KEY `user_id` (`user_id`)
+) ENGINE=MyISAM AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `topup`
+--
+
+INSERT INTO `topup` (`id`, `user_id`, `kode`, `total`, `status`, `snap_token`, `metode`, `percobaan`, `dibuat_pada`, `dibayar_pada`) VALUES
+(1, 15, 'TUPC54DD', 500000, 'dibatalkan', '868cfcba-9b00-4e36-8f9f-93330ab3fcd9', NULL, 0, '2026-12-14 16:28:35', NULL),
+(2, 15, 'TUPD63FB', 1000000, 'dibatalkan', 'd0544986-af95-4c50-8098-e579821accd1', NULL, 0, '2026-12-14 16:31:27', NULL),
+(3, 15, 'TUPF95E6', 1000000, 'dibatalkan', 'a69526b1-51cf-4dee-a3d0-acf50b4676f5', NULL, 0, '2026-12-14 16:40:32', NULL),
+(4, 15, 'TUP56BE4', 500000, 'berhasil', 'e4488d22-cf75-4c24-bb16-5b3a25d6ebdc', 'dana', 0, '2026-12-14 16:49:46', '2026-12-14 16:57:45'),
+(5, 24, 'TUPBDCCB', 1000000, 'dibatalkan', NULL, NULL, 0, '2026-12-14 17:08:35', NULL),
+(6, 24, 'TUP81758', 500000, 'berhasil', 'eb010641-3743-4d25-9266-093a38f36823', 'dana', 0, '2026-12-14 17:08:52', '2026-12-14 17:12:41'),
+(7, 24, 'TUPE4383', 1000000, 'berhasil', 'd5c0ecbf-1a83-421a-b832-76cbfe8975b1', 'dana', 0, '2026-12-14 17:12:44', '2026-12-14 17:12:51'),
+(8, 15, 'TUPC5DC3', 1000000, 'berhasil', '9bdeea91-e752-4198-b048-94796a5ffcd0', 'dana', 0, '2026-12-14 17:13:43', '2026-12-14 17:13:50'),
+(9, 15, 'TUPA31EA', 1000000, 'berhasil', 'cc6e0df0-e8c2-4443-932a-c8a749ee34a0', 'dana', 0, '2026-12-15 17:06:07', '2026-12-15 17:06:23'),
+(10, 15, 'TUPEB0C7', 100000, 'dibatalkan', '9d450b75-34a6-45bc-a194-89a2c6d5b338', NULL, 0, '2026-12-15 17:12:43', NULL),
+(11, 15, 'TUP4352E', 1000000, 'dibatalkan', '6e162f70-560c-4ba6-9134-5577da15789f', NULL, 0, '2026-12-15 17:13:36', NULL),
+(12, 25, 'TUPBC74D', 2000000, 'menunggu', NULL, NULL, 0, '2026-12-15 17:41:26', NULL),
+(13, 25, 'TUP2414F', 2000000, 'menunggu', NULL, NULL, 0, '2026-12-15 17:43:06', NULL),
+(14, 25, 'TUP746E6', 2000000, 'menunggu', NULL, NULL, 0, '2026-12-15 17:44:53', NULL);
 
 -- --------------------------------------------------------
 
@@ -106,20 +215,26 @@ CREATE TABLE IF NOT EXISTS `users` (
   `no_hp` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
   `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `saldo` int NOT NULL DEFAULT '0',
+  `poin` int NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=MyISAM AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `nama`, `email`, `no_hp`, `password`, `created_at`) VALUES
-(4, 'bahrul', '25051204011@mhs.unesa.ac.id', '085331377677', '101010', '2026-12-03 07:37:21'),
-(18, 'tinoo', 'tinoo@gmail.com', '08123456789', '121212', '2026-12-13 16:58:28'),
-(19, 'bebaswes', 'martinoahmad010@gmail.com', '081234567890', 'sandi123', '2026-12-13 17:10:42'),
-(17, 'tino', 'tino@gmail.com', '08123456789', 'tinooo', '2026-12-13 16:52:20'),
-(15, 'Albani Rasya Surya Saputra', 'rasyaalbani61@gmail.com', '085331377677', '555555', '2026-12-13 16:34:37');
+INSERT INTO `users` (`id`, `nama`, `email`, `no_hp`, `password`, `created_at`, `saldo`, `poin`) VALUES
+(4, 'bahrul', '25051204011@mhs.unesa.ac.id', '085331377677', '101010', '2026-12-03 07:37:21', 0, 0),
+(18, 'tinoo', 'tinoo@gmail.com', '08123456789', '121212', '2026-12-13 16:58:28', 0, 0),
+(19, 'bebaswes', 'martinoahmad010@gmail.com', '081234567890', 'sandi123', '2026-12-13 17:10:42', 0, 0),
+(17, 'tino', 'tino@gmail.com', '08123456789', 'tinooo', '2026-12-13 16:52:20', 0, 0),
+(15, 'Albani Rasya Surya Saputra', 'rasyaalbani61@gmail.com', '085331377677', '111222', '2026-12-13 16:34:37', 2239000, 561),
+(22, 'udin', '23081494111@mhs.unesa.ac.id', '085331377600', '111222', '2026-12-14 10:00:18', 0, 0),
+(23, 'dinn', 'muhammadkhoiruddin.2311@mhs.unesa.ac.id', '085331377698', '222111', '2026-12-14 10:02:16', 0, 0),
+(24, 'kakak udin', 'm.khoiruddin9a@gmail.com', '085331377666', '000111', '2026-12-14 10:07:02', 1500000, 150),
+(25, 'Erzafani', 'anakkuat10@gmail.com', '082132567865', '101010', '2026-12-15 10:40:36', 0, 0);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
