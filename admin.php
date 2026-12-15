@@ -1,26 +1,143 @@
 <?php
+// Panel Admin Arrivo: tugasnya hanya satu, yaitu ACC / tolak tiket penumpang.
 require __DIR__ . "/auth.php";
 wajib_admin();
-// ===== TAMPILAN SEMENTARA: salinan beranda. Silakan edit bebas di file ini. =====
-// Data dasar yang biasanya disiapkan index.php (di sini disiapkan sendiri)
-require_once __DIR__ . "/dompet.php";   // fmt_rp()
-$h = function ($s) { return htmlspecialchars($s ?? "", ENT_QUOTES, "UTF-8"); };
+tanpa_cache();
+date_default_timezone_set("Asia/Jakarta");
+require __DIR__ . "/koneksi.php";
+if (is_file(__DIR__ . "/dompet.php")) require_once __DIR__ . "/dompet.php";   // untuk menarik poin tiket yang ditolak
+
+$h = function ($s) { return htmlspecialchars((string)($s ?? ""), ENT_QUOTES, "UTF-8"); };
+$namaAdmin = $_SESSION["admin_nama"] ?? "Admin";
+$adminId   = $_SESSION["admin_id"] ?? 0;
+if (empty($_SESSION["admin_csrf"])) $_SESSION["admin_csrf"] = bin2hex(random_bytes(16));
+
+// ---- Kolom status ACC: dibuat otomatis kalau belum ada ----
+$migrasiGagal = false;
+try {
+    $pdo->query("SELECT status_acc, acc_pada, acc_oleh FROM pemesanan LIMIT 1");
+} catch (PDOException $e) {
+    try {
+        $pdo->exec("ALTER TABLE pemesanan
+            ADD COLUMN status_acc ENUM('menunggu','acc','ditolak') NOT NULL DEFAULT 'menunggu',
+            ADD COLUMN acc_pada DATETIME NULL,
+            ADD COLUMN acc_oleh VARCHAR(100) NULL");
+    } catch (PDOException $e2) { $migrasiGagal = true; }
+}
+
+if (!isset($_SESSION["admin_log"])) $_SESSION["admin_log"] = [];
+$TAB = ["menunggu" => "Menunggu ACC", "acc" => "Ter-ACC", "ditolak" => "Ditolak", "semua" => "Semua"];
+$tab = $_GET["tab"] ?? "menunggu";
+if (!isset($TAB[$tab])) $tab = "menunggu";
+$cari = trim($_GET["q"] ?? "");
+
+// ---- Aksi ACC / Tolak ----
+if ($_SERVER["REQUEST_METHOD"] === "POST" && !$migrasiGagal) {
+    $tabBalik = $_POST["tab"] ?? "menunggu";
+    if (!isset($TAB[$tabBalik])) $tabBalik = "menunggu";
+    $balik = "admin.php?tab=" . urlencode($tabBalik) . (($_POST["q"] ?? "") !== "" ? "&q=" . urlencode($_POST["q"]) : "") . "#acc";
+
+    if (!hash_equals($_SESSION["admin_csrf"], $_POST["csrf"] ?? "")) {
+        $_SESSION["admin_flash"] = ["error", "Sesi tidak valid. Muat ulang halaman."];
+        header("Location: $balik"); exit;
+    }
+    $aksi = $_POST["aksi"] ?? "";
+    $id   = (int)($_POST["id"] ?? 0);
+    try {
+        $q = $pdo->prepare("SELECT id, user_id, kode FROM pemesanan WHERE id = ? AND status = 'berhasil' AND status_acc = 'menunggu'");
+        $q->execute([$id]);
+        $t = $q->fetch(PDO::FETCH_ASSOC);
+        if (!$t) {
+            $_SESSION["admin_flash"] = ["error", "Tiket tidak ditemukan atau sudah diproses."];
+        } elseif ($aksi === "acc") {
+            $u = $pdo->prepare("UPDATE pemesanan SET status_acc = 'acc', acc_pada = ?, acc_oleh = ? WHERE id = ? AND status = 'berhasil' AND status_acc = 'menunggu'");
+            $u->execute([date("Y-m-d H:i:s"), $namaAdmin, $id]);
+            if ($u->rowCount() === 1) {
+                $_SESSION["admin_flash"] = ["sukses", "Tiket " . $t["kode"] . " di-ACC."];
+                array_unshift($_SESSION["admin_log"], [date("H.i"), "ACC", $t["kode"]]);
+            }
+        } elseif ($aksi === "tolak") {
+            $u = $pdo->prepare("UPDATE pemesanan SET status = 'dibatalkan', status_acc = 'ditolak', acc_pada = ?, acc_oleh = ? WHERE id = ? AND status = 'berhasil' AND status_acc = 'menunggu'");
+            $u->execute([date("Y-m-d H:i:s"), $namaAdmin, $id]);
+            if ($u->rowCount() === 1) {
+                if (function_exists("poin_cabut_pemesanan")) {
+                    try { poin_cabut_pemesanan($pdo, $id, (int)$t["user_id"]); } catch (Throwable $e) { /* poin gagal ditarik, tiket tetap ditolak */ }
+                }
+                $_SESSION["admin_flash"] = ["sukses", "Tiket " . $t["kode"] . " ditolak."];
+                array_unshift($_SESSION["admin_log"], [date("H.i"), "Tolak", $t["kode"]]);
+            }
+        }
+        $_SESSION["admin_log"] = array_slice($_SESSION["admin_log"] ?? [], 0, 10);
+    } catch (PDOException $e) {
+        $_SESSION["admin_flash"] = ["error", "Gagal memproses tiket."];
+    }
+    header("Location: $balik"); exit;
+}
+$flash = $_SESSION["admin_flash"] ?? null;
+unset($_SESSION["admin_flash"]);
+
+// ---- Data ----
+$hit = ["menunggu" => 0, "acc" => 0, "batal" => 0, "total" => 0];
+$baris = []; $hasilCek = null; $kodeCek = ""; $errCek = "";
+if (!$migrasiGagal) {
+    try {
+        $s = $pdo->query("SELECT
+            SUM(CASE WHEN status = 'berhasil' AND status_acc = 'menunggu' THEN 1 ELSE 0 END) AS menunggu,
+            SUM(CASE WHEN status = 'berhasil' AND status_acc = 'acc' THEN 1 ELSE 0 END) AS acc,
+            SUM(CASE WHEN status = 'dibatalkan' THEN 1 ELSE 0 END) AS batal,
+            SUM(CASE WHEN status IN ('berhasil','dibatalkan') THEN 1 ELSE 0 END) AS total
+            FROM pemesanan")->fetch(PDO::FETCH_ASSOC);
+        foreach ($hit as $k => $_) $hit[$k] = (int)($s[$k] ?? 0);
+
+        $kondisi = [
+            "menunggu" => "status = 'berhasil' AND status_acc = 'menunggu'",
+            "acc"      => "status = 'berhasil' AND status_acc = 'acc'",
+            "ditolak"  => "status = 'dibatalkan'",
+            "semua"    => "status IN ('berhasil','dibatalkan')",
+        ][$tab];
+        $param = [];
+        if ($cari !== "") {
+            $kondisi .= " AND (kode LIKE ? OR asal LIKE ? OR tujuan LIKE ? OR nama_pemesan LIKE ? OR penumpang LIKE ?)";
+            $param = array_fill(0, 5, "%" . $cari . "%");
+        }
+        $r = $pdo->prepare("SELECT id, kode, asal, tujuan, kelas, tanggal_berangkat, status, status_acc, penumpang, nama_pemesan FROM pemesanan WHERE $kondisi ORDER BY id DESC LIMIT 200");
+        $r->execute($param);
+        $baris = $r->fetchAll(PDO::FETCH_ASSOC);
+
+        if (isset($_GET["cek"])) {
+            $kodeCek = strtoupper(trim($_GET["cek"]));
+            if (!preg_match('/^[A-Z0-9]{4,12}$/', $kodeCek)) { $errCek = "Format kode booking tidak dikenali."; }
+            else {
+                $c = $pdo->prepare("SELECT * FROM pemesanan WHERE kode = ?");
+                $c->execute([$kodeCek]);
+                $hasilCek = $c->fetch(PDO::FETCH_ASSOC);
+                if (!$hasilCek) $errCek = "Tiket $kodeCek tidak ditemukan.";
+            }
+        }
+    } catch (PDOException $e) { $migrasiGagal = true; }
+}
+
+function nama_penumpang($r) {
+    $n = array_column(json_decode($r["penumpang"] ?? "[]", true) ?: [], "nama");
+    if ($n) return implode(", ", $n);
+    return trim((string)($r["nama_pemesan"] ?? "")) ?: "-";
+}
+// [teks, kelas css]
+function pil_status($r) {
+    if (($r["status_acc"] ?? "") === "acc") return ["ter-ACC", "hijau"];
+    if (($r["status_acc"] ?? "") === "ditolak") return ["ditolak", "merah"];
+    if (($r["status"] ?? "") === "dibatalkan") return ["dibatalkan", "abu"];
+    return [$r["status"] ?? "-", "kuning"];
+}
+$qs = function ($tabBaru) use ($cari) { return "admin.php?tab=" . urlencode($tabBaru) . ($cari !== "" ? "&q=" . urlencode($cari) : "") . "#acc"; };
+
+// ---- Data dasar untuk layout beranda (hero, bar atas, menu) ----
 $login = true;
-$nama  = $_SESSION["admin_nama"] ?? "Admin";
+$nama  = $namaAdmin;
 $jam   = (int)date("H");
 $salam = $jam < 11 ? "Selamat Pagi" : ($jam < 15 ? "Selamat Siang" : ($jam < 19 ? "Selamat Sore" : "Selamat Malam"));
 $tier  = ["kode" => "admin", "nama" => "Admin", "ikon" => "🛡️"];
 $saldo = 0; $poin = 0;
-$ARTIKEL = [
-    ["Diskon 30 Persen Tiket KAI Masih Tersedia, 579 Ribu Tiket Telah Terjual untuk Nataru", " Hingga Rabu (9/12) pukul 10.00 WIB, PT Kereta Api Indonesia (Persero) (KAI) mencatat sebanyak 579.896 tiket diskon telah terjual atau mencapai 55,55 persen dari total kuota 1.043.896 tiket.", "ArtikelKAI, 09 Des 2026",
-     "https://www.kai.id/publikasi/artikel-berita/diskon-30-persen-tiket-kai-masih-tersedia-579-ribu-tiket-telah-terjual-untuk-nataru"],
-    ["Diskon 30% Tiket Kereta Api Nataru Makin Diminati, 53% Kuota Telah Terjual", "Hingga Selasa, 8 Desember 2026, pukul 10.00 WIB, penjualan tiket stimulus mencapai 558.983 tiket atau 53,55% dari total kuota sebanyak 1.043.896 tiket.", "ArtikelKAI, 08 Des 2026",
-     "https://www.kai.id/publikasi/artikel-berita/diskon-30-tiket-kereta-api-nataru-makin-diminati-53-kuota-telah-terjual"],
-    ["Daop 6 Yogyakarta masih punya kursi Nataru", "Tersedia 245.091 tempat duduk, sebagian besar untuk kereta jarak jauh.", "ANTARA, 13 Des 2026",
-     "https://megapolitan.antaranews.com/berita/569311/245091-tiket-kereta-api-daop-6-yogyakarta-masih-tersedia-untuk-periode-libur-nataru"],
-    ["KAI Sumut jual 32.726 tiket Nataru", "Angka per 8 Desember untuk berbagai tujuan di Sumatera Utara.", "VIVA Medan, 9 Des 2026",
-     "https://medan.viva.co.id/sumut/16094-kai-sumut-catat-32726-tiket-kereta-api-nataru-20262027-ludes-terjual"],
-];
 ?>
 <?php
 $judulHalaman = "Admin - Arrivo"; $menuAktif = "beranda"; $cssHalaman = "beranda";
@@ -117,90 +234,96 @@ include __DIR__ . "/layout_atas.php";
   </section>
 
   <div class="isi" id="isiBeranda">
+    <link rel="stylesheet" href="css/admin.css?v=8">
 
-    <div class="tiket-bungkus">
-      <div class="tiket">
-        <div class="tiket-atas">
-          <a class="saldo" href="topup.php" style="color:inherit"><small>ArrivoPay</small><strong><?= $h(fmt_rp($saldo)) ?> &rsaquo;</strong></a>
-          <div class="tiga">
-            <a href="admin_scan.php"><i>📷</i>Scan</a>
-            <a href="<?= $login ? "topup.php" : "login.php?perlu=1" ?>"><i>➕</i>Top Up</a>
-            <a href="index.php?panel=riwayat"><i>🕘</i>Riwayat</a>
+    <section class="adm" id="acc">
+
+      <div class="adm-atas">
+        <div class="adm-kepala">
+          <div>
+            <span class="adm-kecil">Panel Admin</span>
+            <h2>Persetujuan tiket</h2>
+            <p>Setujui atau tolak tiket penumpang yang masuk.</p>
           </div>
+          <a class="adm-scan" href="admin_scan.php"><i>📷</i> Scan / Cek Tiket</a>
         </div>
-        <div class="tiket-bawah">
-          <span>🪙 <b><?= number_format($poin, 0, ",", ".") ?></b> Poin</span>
-          <a class="level" href="<?= $login ? "index.php?panel=riwayat" : "login.php" ?>"><?= $login ? $tier["ikon"] . " " . $h($tier["nama"]) : "Masuk / Daftar" ?> &rsaquo;</a>
+        <div class="adm-stat">
+          <div><small>Menunggu ACC</small><strong><?= $hit["menunggu"] ?></strong></div>
+          <div><small>Tiket Ter-ACC</small><strong><?= $hit["acc"] ?></strong></div>
+          <div><small>Ditolak / Batal</small><strong><?= $hit["batal"] ?></strong></div>
+          <div><small>Total Tiket Masuk</small><strong><?= $hit["total"] ?></strong></div>
         </div>
       </div>
-    </div>
 
-    <div class="layanan">
-      <a href="kereta.php"><i class="c1"><img src="img/antar-kota.jpg" alt=""></i>Antar Kota</a>
-      <a href="#"><i class="c2"><img src="img/lokal.jpg" alt=""></i>Lokal</a>
-      <a href="#"><i class="c3"><img src="img/komuter.jpg" alt=""></i>Komuter</a>
-      <a href="#"><i class="c4"><img src="img/lrt.jpg" alt=""></i>LRT</a>
-      <a href="#"><i class="c9"><img src="img/lainnya.jpg" alt=""></i>Lebih Banyak</a>
-    </div>
+      <?php if ($migrasiGagal): ?><div class="adm-alert error">Kolom status ACC belum bisa dibuat otomatis. Jalankan di phpMyAdmin: <code>ALTER TABLE pemesanan ADD COLUMN status_acc ENUM('menunggu','acc','ditolak') NOT NULL DEFAULT 'menunggu', ADD COLUMN acc_pada DATETIME NULL, ADD COLUMN acc_oleh VARCHAR(100) NULL;</code></div><?php endif; ?>
+      <?php if ($flash): ?><div class="adm-alert <?= $h($flash[0]) ?>"><?= $h($flash[1]) ?></div><?php endif; ?>
 
-    <div class="baris">
-      <section class="live">
-        <div class="jalur" aria-hidden="true"><b></b><s></s><b></b><s></s><b class="hot"></b></div>
-        <h2>Live Tracking <em>Baru ✦</em></h2>
-        <p>Lihat lokasi dan status perjalanan kereta kamu secara real-time.</p>
-        <a class="btn" href="#">Buka Live Tracking</a>
-      </section>
-      <section class="iklan">
-        <b>81<sup>th</sup></b>
-        <span>PESAN MUDAH,<br>TIBA TEPAT WAKTU</span>
-      </section>
-    </div>
-
-    <div class="seksi"><h2>Promo terbaru</h2><a href="promo.php">Lihat semua</a></div>
-    <div class="geser">
-      <a class="kartu" href="promo.php"><div class="gbr g1"></div><p>THE NUSANTARA EXPLORER</p></a>
-      <a class="kartu" href="promo.php"><div class="gbr g2"></div><p>THE NIGHT TRAIN, DISKON 20%</p></a>
-    </div>
-
-    <div class="seksi"><h2>Artikel pilihan</h2><a href="index.php?panel=artikel">Lihat semua</a></div>
-    <div class="slider" id="sliderArtikel">
-      <div class="slider-track">
-      <?php foreach ($ARTIKEL as $i => $a): $foto = "img/artikel" . ($i + 1) . ".jpg"; if (!is_file(__DIR__ . "/" . $foto)) $foto = "img/kereta.jpg"; ?>
-        <a class="kartu" href="<?= $h($a[3]) ?>" target="_blank" rel="noopener"><img class="gbr" src="<?= $foto ?>" alt="" onerror="this.onerror=null;this.src='img/kereta.jpg'"><p><?= $h($a[0]) ?></p><small><?= $h($a[2]) ?></small></a>
-      <?php endforeach; ?>
+      <div class="adm-kartu adm-utama">
+        <div class="adm-alat">
+          <nav class="adm-tab">
+            <?php foreach ($TAB as $k => $label): ?><a class="<?= $tab === $k ? "on" : "" ?>" href="<?= $h($qs($k)) ?>"><?= $h($label) ?></a><?php endforeach; ?>
+          </nav>
+          <form class="adm-cari" method="GET" action="admin.php#acc">
+            <input type="hidden" name="tab" value="<?= $h($tab) ?>">
+            <input type="text" name="q" value="<?= $h($cari) ?>" placeholder="Cari kode booking, nama, rute...">
+            <button class="adm-btn">Cari</button>
+          </form>
+        </div>
+        <div class="adm-gulir">
+          <table class="adm-tabel">
+            <thead><tr><th>ID</th><th>Kode</th><th>Penumpang</th><th>Rute / Kereta</th><th>Jadwal</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody>
+            <?php foreach ($baris as $r): $p = pil_status($r); $menunggu = $r["status"] === "berhasil" && $r["status_acc"] === "menunggu"; ?>
+              <tr>
+                <td>#<?= (int)$r["id"] ?></td>
+                <td class="kode"><?= $h($r["kode"]) ?></td>
+                <td><?= $h(nama_penumpang($r)) ?></td>
+                <td><?= $h($r["asal"]) ?> &rarr; <?= $h($r["tujuan"]) ?></td>
+                <td><?= $h($r["tanggal_berangkat"]) ?></td>
+                <td><span class="adm-pil <?= $p[1] ?>"><?= $h($p[0]) ?></span></td>
+                <td><div class="adm-aksi">
+                  <?php if ($menunggu): ?>
+                    <form method="POST" action="admin.php"><input type="hidden" name="csrf" value="<?= $h($_SESSION["admin_csrf"]) ?>"><input type="hidden" name="id" value="<?= (int)$r["id"] ?>"><input type="hidden" name="tab" value="<?= $h($tab) ?>"><input type="hidden" name="q" value="<?= $h($cari) ?>"><input type="hidden" name="aksi" value="acc"><button class="adm-btn hijau">ACC</button></form>
+                    <form method="POST" action="admin.php" onsubmit="return confirm('Tolak tiket <?= $h($r["kode"]) ?>? Tiket akan dibatalkan.')"><input type="hidden" name="csrf" value="<?= $h($_SESSION["admin_csrf"]) ?>"><input type="hidden" name="id" value="<?= (int)$r["id"] ?>"><input type="hidden" name="tab" value="<?= $h($tab) ?>"><input type="hidden" name="q" value="<?= $h($cari) ?>"><input type="hidden" name="aksi" value="tolak"><button class="adm-btn merah">Tolak</button></form>
+                  <?php endif; ?>
+                  <a class="adm-btn putih" target="_blank" href="etiket.php?kode=<?= urlencode($r["kode"]) ?>">E-Tiket</a>
+                </div></td>
+              </tr>
+            <?php endforeach; ?>
+            <?php if (!$baris): ?><tr><td colspan="7" class="adm-kosong">Tidak ada tiket di sini.</td></tr><?php endif; ?>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
 
+      <div class="adm-dua">
+        <div class="adm-kartu">
+          <h3>Cek Cepat Kode Tiket</h3>
+          <p class="adm-sub">Periksa status tiket penumpang langsung dari kode booking.</p>
+          <form class="adm-cari" method="GET" action="admin.php#acc">
+            <input type="hidden" name="tab" value="<?= $h($tab) ?>">
+            <input type="text" name="cek" value="<?= $h($kodeCek) ?>" placeholder="Masukkan kode booking" maxlength="12">
+            <button class="adm-btn">Cek Tiket</button>
+          </form>
+          <?php if ($errCek): ?><div class="adm-hasil" style="color:#b42318"><?= $h($errCek) ?></div>
+          <?php elseif ($hasilCek): $pc = pil_status($hasilCek); ?>
+            <div class="adm-hasil">
+              <b><?= $h($hasilCek["kode"]) ?></b> <span class="adm-pil <?= $pc[1] ?>"><?= $h($pc[0]) ?></span><br>
+              <?= $h($hasilCek["asal"]) ?> &rarr; <?= $h($hasilCek["tujuan"]) ?><br>
+              <span class="adm-sub"><?= $h($hasilCek["tanggal_berangkat"]) ?> &middot; <?= $h(nama_penumpang($hasilCek)) ?></span>
+            </div>
+          <?php endif; ?>
+        </div>
+        <div class="adm-kartu">
+          <h3>Aktivitas Admin Terakhir</h3>
+          <p class="adm-sub">Catatan aksi sesi ini.</p>
+          <?php if (!$_SESSION["admin_log"]): ?><p class="adm-sub">Belum ada aksi ACC atau Tolak pada sesi ini.</p>
+          <?php else: ?><ul class="adm-log"><?php foreach ($_SESSION["admin_log"] as $l): ?><li><span><b><?= $h($l[1]) ?></b> &middot; <?= $h($l[2]) ?></span><span class="adm-sub"><?= $h($l[0]) ?></span></li><?php endforeach; ?></ul><?php endif; ?>
+        </div>
+      </div>
+
+    </section>
   </div>
-
-<script>
-// Animasi muncul: tiap blok mengambang naik saat masuk layar (hanya sekali).
-(function () {
-  var daftar = [
-    [".tiket-bungkus", 0],
-    [".layanan a", 70],            // satu per satu, selang 70 ms
-    [".baris > section", 120],
-    [".seksi", 0],
-    [".geser .kartu", 110],
-    [".slider", 0]
-  ];
-  var semua = [];
-  daftar.forEach(function (d) {
-    [].forEach.call(document.querySelectorAll(d[0]), function (el, i) {
-      el.classList.add("rv");
-      el.style.setProperty("--d", (i * d[1]) + "ms");
-      semua.push(el);
-    });
-  });
-  if (!("IntersectionObserver" in window)) { semua.forEach(function (el) { el.classList.add("in"); }); return; }
-  var io = new IntersectionObserver(function (hasil) {
-    hasil.forEach(function (h) {
-      if (h.isIntersecting) { h.target.classList.add("in"); io.unobserve(h.target); }
-    });
-  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-  semua.forEach(function (el) { io.observe(el); });
-})();
-</script>
 
 <script>
 // Hero stasiun: klik foto kecil, foto besar memudar masuk dan teks tentang stasiun muncul di kiri.
@@ -218,76 +341,6 @@ include __DIR__ . "/layout_atas.php";
     t.addEventListener("click", function () { pilih(t.classList.contains("aktif") ? -1 : k); });
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") pilih(-1); });
-})();
-</script>
-
-<script>
-// Slider artikel: jalan sendiri ke kanan 1 kartu per langkah, tapi tetap bisa digeser
-// (geser jari di HP, tarik pakai mouse, atau scroll horizontal) dan berputar tanpa putus.
-(function () {
-  var slider = document.getElementById("sliderArtikel");
-  if (!slider) return;
-  var track = slider.querySelector(".slider-track");
-  var asli = [].slice.call(track.children), n = asli.length;
-  if (n < 2) return;
-  function salin(k) { var c = k.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.tabIndex = -1; return c; }
-  asli.forEach(function (k) { track.appendChild(salin(k)); });                              // set sesudah
-  asli.slice().reverse().forEach(function (k) { track.insertBefore(salin(k), track.firstChild); }); // set sebelum
-
-  function langkah() {
-    var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-    return track.children[0].getBoundingClientRect().width + gap;
-  }
-  function kePosisiAwal() { slider.scrollLeft = n * langkah(); }
-  function rapikan() {                       // loncat diam-diam supaya selalu di set tengah
-    var w = n * langkah(), x = slider.scrollLeft;
-    if (x >= 2 * w) slider.scrollLeft = x - w;
-    else if (x < w) slider.scrollLeft = x + w;
-  }
-  function pasKartu() {                      // berhenti pas di kartu terdekat
-    var st = langkah(), t = Math.round(slider.scrollLeft / st) * st;
-    if (Math.abs(slider.scrollLeft - t) > 2) slider.scrollTo({ left: t, behavior: "smooth" });
-  }
-
-  var terakhir = 0, hover = false, idle;
-  function disentuh() { terakhir = Date.now(); }
-  slider.addEventListener("scroll", function () {
-    clearTimeout(idle);
-    idle = setTimeout(function () { rapikan(); pasKartu(); }, 140);
-  }, { passive: true });
-  ["touchstart", "wheel", "keydown"].forEach(function (e) { slider.addEventListener(e, disentuh, { passive: true }); });
-  slider.addEventListener("mouseenter", function () { hover = true; });
-  slider.addEventListener("mouseleave", function () { hover = false; });
-
-  // tarik pakai mouse
-  var tarik = false, geser = false, x0 = 0, s0 = 0;
-  slider.addEventListener("pointerdown", function (e) {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
-    disentuh(); rapikan(); tarik = true; geser = false; x0 = e.clientX; s0 = slider.scrollLeft;
-  });
-  window.addEventListener("pointermove", function (e) {
-    if (!tarik) return;
-    var dx = e.clientX - x0;
-    if (Math.abs(dx) > 5) { geser = true; slider.classList.add("drag"); }
-    if (geser) slider.scrollLeft = s0 - dx;
-  });
-  window.addEventListener("pointerup", function () {
-    if (!tarik) return;
-    tarik = false; slider.classList.remove("drag"); disentuh(); rapikan(); pasKartu();
-  });
-  slider.addEventListener("click", function (e) { if (geser) { e.preventDefault(); geser = false; } }, true);
-  slider.addEventListener("dragstart", function (e) { e.preventDefault(); });
-
-  // jalan sendiri
-  function maju() {
-    if (tarik || document.hidden || Date.now() - terakhir < 4000) return;
-    rapikan();
-    slider.scrollTo({ left: Math.round(slider.scrollLeft / langkah()) * langkah() + langkah(), behavior: "smooth" });
-  }
-  window.addEventListener("resize", kePosisiAwal);
-  window.addEventListener("load", kePosisiAwal);
-  kePosisiAwal();
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(maju, 3500);
 })();
 </script>
 
