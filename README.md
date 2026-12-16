@@ -1,85 +1,79 @@
-# Arrivo - Aplikasi Web Pemesanan Tiket Kereta Api (Laravel)
+# 🚆 Arrivo — Aplikasi Pemesanan Tiket Kereta Api
 
-**Arrivo** adalah aplikasi web pemesanan tiket kereta api berbasis **Framework Laravel** (PHP 8.3) dan **MySQL / MariaDB (phpMyAdmin)**, dilengkapi sistem dompet digital (**ArrivoPay**), poin loyalitas, promo, mini-game koin, integrasi pembayaran **Midtrans Snap**, serta panel **Admin** dengan verifikasi OTP email.
-
----
-
-## Arsitektur & Teknologi (Tech Stack)
-
-- **Framework**: **Laravel** (MVC + Service Layer + Middleware)
-- **Bahasa Backend**: PHP 8.3 (`PDO`, `bcrypt` hashing, Session, CSRF Protection)
-- **Database**: **MySQL / MariaDB** (dikelola via **phpMyAdmin**, engine `InnoDB`)
-- **Frontend**: Blade Template (`resources/views/`), HTML5, CSS3, Vanilla JavaScript
-- **Payment Gateway**: Midtrans Snap API + Webhook (`/notifikasi`)
-- **Email / OTP**: SMTP Gmail (`App\Services\SmtpMailerService`)
+**Arrivo** adalah aplikasi web pemesanan tiket kereta api berbasis **Laravel** yang dilengkapi sistem dompet digital (**ArrivoPay**), poin loyalitas, promo diskon, pembayaran online (**Midtrans Snap**), e-ticket QR code, live tracking rute, serta panel verifikasi admin.
 
 ---
 
-## Struktur Folder yang Rapih
+## ✨ Fitur Utama
 
-```text
-app/
-├── Data/promo_data.php
-├── Http/
-│   ├── Controllers/
-│   │   ├── Admin/AdminController.php       # Panel ACC tiket, OTP Admin, Scan QR
-│   │   ├── Auth/AuthController.php         # Login, Daftar, Logout, Lupa & Reset Sandi
-│   │   ├── User/
-│   │   │   ├── AkunController.php          # Profil & Logout (User & Admin)
-│   │   │   ├── BerandaController.php       # Halaman utama & beranda
-│   │   │   ├── DompetController.php        # Top Up ArrivoPay, Tukar Poin, Riwayat
-│   │   │   ├── PromoGameController.php     # Promo & Mini Game Kereta Koin
-│   │   │   └── TiketController.php         # Pemesanan Kereta, Tiket Saya, E-Ticket, Bayar
-│   │   └── Webhook/MidtransWebhookController.php
-│   └── Middleware/
-│       ├── AuthAdmin.php                   # Proteksi halaman khusus Admin
-│       ├── AuthUser.php                    # Proteksi halaman khusus User login
-│       └── GuestOnly.php                   # Proteksi halaman tamu (login/daftar)
-└── Services/
-    ├── AdminOtpService.php
-    ├── DompetService.php
-    ├── MidtransService.php
-    ├── PromoDataService.php
-    └── SmtpMailerService.php
+### Pengguna (User)
+- **Beranda & Eksplorasi Stasiun**: Informasi stasiun ternama di Indonesia, promo terbaru, dan artikel pilihan.
+- **Pemesanan Tiket Kereta (`/kereta`)**: Layanan Antar Kota, Lokal, Komuter, dan LRT lengkap dengan pilihan gerbong & kursi, peta **Live Tracking** (Leaflet), serta input **Kode Promo**.
+- **Pembayaran Fleksibel (`/bayar`)**: Pembayaran via **Midtrans Snap** (DANA, QRIS, Virtual Account, Kartu) atau langsung menggunakan saldo **ArrivoPay**.
+- **Tiket Saya & E-Ticket (`/tiket`, `/etiket`)**: Dikelompokkan menjadi 3 status (**Proses**, **Berhasil**, **Dibatalkan**) serta e-ticket siap unduh (PNG) lengkap dengan QR Code.
+- **ArrivoPay & Poin (`/topup`, `/promo`, `/game`)**: Top up saldo via Midtrans, mini-game *Kereta Koin* untuk mendapatkan poin, serta penukaran Poin Arrivo menjadi saldo ArrivoPay.
+- **Hubungi Kami (`/hubungi`)**: Form laporan/bantuan yang dikirim langsung ke email admin via SMTP Gmail.
 
-resources/views/
-├── admin/          # dashboard.blade.php, otp.blade.php, scan.blade.php
-├── auth/           # login.blade.php, lupa.blade.php, reset.blade.php
-├── layouts/        # app.blade.php (sidebar & topbar terpadu)
-└── user/           # beranda, kereta, tiket, etiket, bayar, topup, promo, game, akun, dll.
-
-public/
-├── css/            # app.css, beranda.css, tema_beranda.css, admin.css, promo.css, style.css
-├── img/            # Foto stasiun, promo, logo, background kereta
-├── js/             # koin.js, login.js
-└── lagu/           # Efek suara game
-
-database/
-└── arrivo.sql      # Skema database MySQL (InnoDB) + akun demo
-```
+### Admin
+- **Login 2-Tahap dengan OTP Email (`/admin/otp`)**: Keamanan akses admin dengan verifikasi OTP.
+- **Dashboard Persetujuan Tiket (`/admin`)**: ACC atau Tolak pesanan tiket pengguna secara real-time.
+- **Scan / Cek E-Ticket (`/admin/scan`)**: Verifikasi kode tiket dan status perjalanan penumpang.
 
 ---
 
-## Cara Menjalankan di Lokal
-
-1. **Import Database di phpMyAdmin**
-   - Buat database bernama `arrivo` di phpMyAdmin.
-   - Import file `database/arrivo.sql`.
-
-2. **Konfigurasi `.env`**
-   - Pastikan koneksi database di `.env` sesuai (`DB_CONNECTION=mysql`, `DB_DATABASE=arrivo`, `DB_USERNAME=root`, `DB_PASSWORD=`).
-   - Isi `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, dan kredensial Gmail App Password (`ARRIVO_GMAIL_*` & `ARRIVO_ADMIN_*`) di `.env`.
-
-3. **Jalankan Server Laravel**
-   - Klik dua kali `jalankan.bat`, atau jalankan lewat terminal:
-     ```bash
-     php artisan serve
-     ```
-   - Buka di browser: `http://localhost:8000`
+## 🛠️ Teknologi yang Digunakan
+- **Backend**: PHP 8.3+, Laravel Framework 13
+- **Database**: MySQL / MariaDB
+- **Frontend**: Blade Templates, CSS Custom, Vite
+- **Integrasi**: Midtrans Snap API, SMTP Gmail (OTP & Bantuan), Leaflet.js, QRCode.js
 
 ---
 
-## Akun Demo (dari `database/arrivo.sql`)
+## ⚙️ Cara Menjalankan di Lokal
 
-- **Pengguna**: `user@arrivo.test` | Sandi: `123456`
-- **Admin**: `admin@gmail.com` (memerlukan OTP email sesuai `.env`, atau aktifkan `ARRIVO_ADMIN_DEV_MODE=true` untuk mode tes lokal).
+1. **Clone repositori & masuk ke folder proyek**
+   ```bash
+   git clone https://github.com/rasyaalbani61-crypto/Arrivo_new.git
+   cd Arrivo_new
+   ```
+
+2. **Install dependensi PHP & Node.js**
+   ```bash
+   composer install
+   npm install
+   npm run build
+   ```
+
+3. **Konfigurasi file `.env`**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan pengaturan database MySQL di `.env`:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=arrivo
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+   *(Opsional)* Isi juga `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, serta `ARRIVO_GMAIL_*` jika ingin mengaktifkan Midtrans Sandbox dan pengiriman email OTP.
+
+4. **Buat database & jalankan migrasi + seeder**
+   Buat database kosong bernama `arrivo` di phpMyAdmin/MySQL, lalu jalankan:
+   ```bash
+   php artisan migrate --seed
+   ```
+
+5. **Jalankan server lokal**
+   ```bash
+   php artisan serve
+   ```
+   Buka browser di **http://localhost:8000**.
+
+---
+
+## 🔑 Akun Demo (Hasil Seeder)
+- **User**: `user@arrivo.test` | Password: `123456`
+- **Admin**: `admin@gmail.com` | Password: `admin123`
