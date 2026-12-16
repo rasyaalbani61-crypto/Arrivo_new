@@ -401,7 +401,7 @@ if ($panelAwal === "riwayat") { header("Location: riwayat.php"); exit; }
           <a href="#" onclick="buka('riwayat');return false"><i>🕘</i>Riwayat</a>
         </div>
       </div>
-      <div class="bawah"><span>🪙 <b><?= number_format($poin, 0, ",", ".") ?></b> Poin</span><?php if ($login): ?><a href="#" class="premium t-<?= $tier["kode"] ?>" onclick="buka('riwayat');return false"><?= $tier["ikon"] ?> <?= $h($tier["nama"]) ?> &rsaquo;</a><?php else: ?><a href="login.php" class="premium t-beginner">Masuk / Daftar &rsaquo;</a><?php endif; ?></div>
+      <div class="bawah"><span>🪙 <a href="tukar_poin.php"><b><?= number_format($poin, 0, ",", ".") ?></b> Poin &rsaquo;</a></span><?php if ($login): ?><a href="#" class="premium t-<?= $tier["kode"] ?>" onclick="buka('riwayat');return false"><?= $tier["ikon"] ?> <?= $h($tier["nama"]) ?> &rsaquo;</a><?php else: ?><a href="login.php" class="premium t-beginner">Masuk / Daftar &rsaquo;</a><?php endif; ?></div>
     </div>
 
     <div class="lw">

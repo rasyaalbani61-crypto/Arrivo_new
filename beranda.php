@@ -126,7 +126,7 @@ include __DIR__ . "/layout_atas.php";
       <a href="kereta.php?jenis=lokal"><i class="c2"><img src="img/lokal.jpg" alt=""></i>Lokal</a>
       <a href="kereta.php?jenis=komuter"><i class="c3"><img src="img/komuter.jpg" alt=""></i>Komuter</a>
       <a href="kereta.php?jenis=lrt"><i class="c4"><img src="img/lrt.jpg" alt=""></i>LRT</a>
-      <a href="promo.php"><i class="c9"><img src="img/lainnya.jpg" alt=""></i>Lebih Banyak</a>
+      <a href="game.php"><i class="c9">🎮</i>Lebih Banyak</a>
     </div>
 
     <section class="judul-besar" aria-label="Arrivo">

@@ -893,3 +893,10 @@ body.tema-beranda .jenis-tab.aktif {
     color: rgba(255, 255, 255, .35);
     cursor: not-allowed
 }
+
+/* ============ SIDEBAR: warna teks sama seperti Beranda ============ */
+body.tema-beranda .side {
+    --abu: #5f6b85;
+    --tinta: #0f1b3d;
+    color: var(--tinta);
+}

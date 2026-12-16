@@ -146,6 +146,7 @@ include __DIR__ . "/layout_atas.php";
 
         <div class="kotak isi-penuh">
           <h3>Riwayat Poin</h3>
+          <a href="tukar_poin.php" class="tombol">Tukar Poin</a>
           <?php if (!$riwayatPoin): ?>
             <div class="kosong" style="padding:24px 10px"><i>🪙</i>Belum ada riwayat poin. Top up atau pesan tiket untuk mulai mengumpulkan.</div>
           <?php else: foreach ($riwayatPoin as $x): ?>
